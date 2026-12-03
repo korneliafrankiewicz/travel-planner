@@ -137,6 +137,23 @@ describe('fake auth service', () => {
     });
   });
 
+  describe('deleteAccount', () => {
+    it('accepts any password but the wrong one', async () => {
+      const { token } = await service.signIn({ email: 'anna@example.com', password: 'x' });
+
+      await expect(service.deleteAccount(token, 'Secret123')).resolves.toBeUndefined();
+      expect(await failureOf(service.deleteAccount(token, FAKE_WRONG_PASSWORD))).toMatchObject({
+        code: 'invalidCredentials',
+      });
+    });
+
+    it('refuses a token that was not made by the service', async () => {
+      expect(await failureOf(service.deleteAccount('made-up', 'Secret123'))).toMatchObject({
+        code: 'invalidSession',
+      });
+    });
+  });
+
   describe('delay', () => {
     beforeEach(() => jest.useFakeTimers());
     afterEach(() => jest.useRealTimers());

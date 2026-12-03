@@ -170,3 +170,37 @@ test.describe('log out', () => {
     await logIn(page, account);
   });
 });
+
+test.describe('delete account and data', () => {
+  const openDialog = async (page: import('@playwright/test').Page) => {
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Delete account' }).click();
+    await expect(page.getByRole('heading', { name: 'Delete your account?' })).toBeVisible();
+  };
+
+  test('keeps the account when the password is wrong', async ({ signedInPage: page }) => {
+    await openDialog(page);
+    await page.getByLabel('Password', { exact: true }).fill('Wrong-Pass1');
+    await page.getByRole('button', { name: 'Delete everything' }).click();
+
+    await expect(page.getByText('Wrong password')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Delete your account?' })).toBeVisible();
+  });
+
+  test('deletes the account: the app logs out and the account can no longer log in', async ({
+    signedInPage: page,
+    account,
+  }) => {
+    await openDialog(page);
+    await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+    await page.getByRole('button', { name: 'Delete everything' }).click();
+
+    await expect(page.getByRole('heading', { name: /Plan trips, day by day|Welcome back/ })).toBeVisible();
+
+    await page.goto('/login');
+    await page.getByLabel('Email').fill(account.email);
+    await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+    await page.getByRole('button', { name: 'Log in' }).click();
+    await expect(page.getByText('Wrong email or password')).toBeVisible();
+  });
+});

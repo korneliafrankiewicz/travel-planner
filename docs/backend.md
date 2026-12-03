@@ -230,8 +230,9 @@ by your security team before real users depend on it.
 - **The app's address.** A release build must set `EXPO_PUBLIC_API_URL` to the server's **https**
   address; the app refuses plain `http://` outside development.
 - **Personal data.** Accounts hold a name and an email address. Involve your **Data Privacy
-  Officer** about what is stored, for how long, and how an account and its data are erased
-  (there is no delete-account endpoint yet).
+  Officer** about what is stored, for how long, and how an account and its data are erased.
+  `POST /v1/auth/delete-account` removes the user row, and sessions and reset links go with it
+  (`ON DELETE CASCADE`). Backups and logs are outside that: decide how long they keep it.
 
 ### Known limits
 

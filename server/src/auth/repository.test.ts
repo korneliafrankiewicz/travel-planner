@@ -66,6 +66,24 @@ describe('users', () => {
   });
 });
 
+describe('deleting a user', () => {
+  it('removes the user with their sessions and reset tokens, and nobody else', async () => {
+    const anna = await newUser();
+    const jan = await newUser('jan@example.com');
+    for (const user of [anna, jan]) {
+      await repository.createSession(db, { userId: user.id, tokenHash: `s-${user.id}`, expiresAt: minutes(10) });
+      await repository.createPasswordReset(db, { userId: user.id, tokenHash: `r-${user.id}`, expiresAt: minutes(10) });
+    }
+
+    await repository.deleteUser(db, anna.id);
+
+    expect(await repository.findUserById(db, anna.id)).toBeNull();
+    expect(await repository.findUserById(db, jan.id)).toEqual(jan);
+    expect(await db.query('SELECT 1 FROM sessions')).toHaveLength(1);
+    expect(await db.query('SELECT 1 FROM password_resets')).toHaveLength(1);
+  });
+});
+
 describe('sessions', () => {
   it('finds the user of a live session', async () => {
     const user = await newUser();

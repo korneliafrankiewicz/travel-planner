@@ -21,6 +21,8 @@ type TripsState = {
   deleteTrip: (id: string) => void;
   // Replaces every saved trip with the sample trips. Used by the development reset.
   resetToSamples: () => void;
+  // Removes every saved trip, without bringing the samples back.
+  clear: () => void;
 };
 
 // TODO: replace the hard-coded sample trips with real data once the backend exists.
@@ -68,6 +70,7 @@ export const useTripsStore = create<TripsState>()(
         useStopsStore.getState().deleteTripStops(id);
       },
       resetToSamples: () => set({ trips: sampleTrips }),
+      clear: () => set({ trips: [] }),
     }),
     {
       name: 'trips',

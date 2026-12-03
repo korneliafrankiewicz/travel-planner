@@ -3,6 +3,7 @@ import type { z } from 'zod';
 
 import { HttpError, type FieldProblem } from '../errors.js';
 import {
+  deleteAccountSchema,
   loginSchema,
   passwordResetConfirmSchema,
   passwordResetSchema,
@@ -45,6 +46,7 @@ const parseBody = <Schema extends z.ZodType>(schema: Schema, body: unknown): z.o
 const limits = {
   register: { max: 5, timeWindow: '1 minute' },
   login: { max: 10, timeWindow: '1 minute' },
+  deleteAccount: { max: 5, timeWindow: '1 minute' },
   passwordReset: { max: 5, timeWindow: '1 minute' },
   passwordResetConfirm: { max: 10, timeWindow: '1 minute' },
 };
@@ -79,6 +81,16 @@ export const registerAuthRoutes = (app: FastifyInstance, service: AuthService): 
   });
 
   app.get('/v1/auth/me', { preHandler: requireSession }, async (request) => ({ user: request.user }));
+
+  // Deletes the account of the session's user for good. Needs the password again.
+  app.post(
+    '/v1/auth/delete-account',
+    { preHandler: requireSession, config: { rateLimit: limits.deleteAccount } },
+    async (request, reply) => {
+      await service.deleteAccount(request.user!.id, parseBody(deleteAccountSchema, request.body));
+      return reply.code(204).send();
+    },
+  );
 
   // Always 202 with an empty body, whether or not the address has an account.
   app.post(

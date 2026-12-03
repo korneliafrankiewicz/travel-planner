@@ -5,7 +5,7 @@ import type { AuthResult, User } from '@/shared/auth/types';
 // For screen tests of the auth flow. The test file must mock the service module first:
 //
 //   jest.mock('@/shared/auth/authService', () => ({
-//     authService: { signIn: jest.fn(), signUp: jest.fn(), signOut: jest.fn(), getUser: jest.fn(), requestPasswordReset: jest.fn() },
+//     authService: { signIn: jest.fn(), signUp: jest.fn(), signOut: jest.fn(), deleteAccount: jest.fn(), getUser: jest.fn(), requestPasswordReset: jest.fn() },
 //   }));
 export const mockedAuthService = jest.mocked(authService);
 

@@ -43,6 +43,19 @@ export const createUser = async (db: Queryable, user: NewUser): Promise<UserReco
   return toUser(rows[0]!);
 };
 
+export const findUserById = async (db: Queryable, id: string): Promise<UserRecord | null> => {
+  const rows = await db.query<UserRow>(
+    'SELECT id, email, name, password_hash FROM users WHERE id = $1',
+    [id],
+  );
+  return rows[0] === undefined ? null : toUser(rows[0]);
+};
+
+// Removes the user. Their sessions and reset tokens go with it (ON DELETE CASCADE).
+export const deleteUser = async (db: Queryable, id: string): Promise<void> => {
+  await db.query('DELETE FROM users WHERE id = $1', [id]);
+};
+
 export const updatePasswordHash = async (
   db: Queryable,
   userId: string,

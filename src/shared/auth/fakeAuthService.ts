@@ -9,6 +9,7 @@ import { AuthError, type AuthResult, type AuthService, type User } from './types
 //   log in    password "wrong-password"            -> invalidCredentials
 //   sign up   email "taken@example.com"            -> emailTaken
 //   any call  an email starting with "offline@"    -> network
+//   delete    password "wrong-password"            -> invalidCredentials
 //   reset     the token "invalid-token"            -> invalidResetToken
 //   any call  a token that was not made by this service -> invalidSession (getUser)
 
@@ -98,6 +99,17 @@ export const createFakeAuthService = ({ delayMs = 0 }: FakeAuthOptions = {}): Au
       throw new AuthError('invalidSession');
     }
     return user;
+  },
+
+  deleteAccount: async (token, password): Promise<void> => {
+    await wait(delayMs);
+    const user = readToken(token);
+    if (user === null) {
+      throw new AuthError('invalidSession');
+    }
+    if (password === '' || password === FAKE_WRONG_PASSWORD) {
+      throw new AuthError('invalidCredentials');
+    }
   },
 
   requestPasswordReset: async (email): Promise<void> => {

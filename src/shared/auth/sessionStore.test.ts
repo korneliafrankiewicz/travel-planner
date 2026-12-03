@@ -14,6 +14,7 @@ jest.mock('./authService', () => ({
     signIn: jest.fn(),
     signUp: jest.fn(),
     signOut: jest.fn(),
+    deleteAccount: jest.fn(),
     getUser: jest.fn(),
     requestPasswordReset: jest.fn(),
   },
@@ -189,6 +190,68 @@ describe('signOut', () => {
 
     expect(service.signOut).not.toHaveBeenCalled();
     expect(state().status).toBe('signedOut');
+  });
+});
+
+describe('deleteAccount', () => {
+  beforeEach(async () => {
+    await saveToken('token-1');
+    useSessionStore.setState({ status: 'signedIn', user: anna });
+  });
+
+  it('asks the service with the token and the password, then forgets everything on the device', async () => {
+    service.deleteAccount.mockResolvedValue();
+    const clearLocalData = jest.fn();
+
+    await state().deleteAccount('Secret123', clearLocalData);
+
+    expect(service.deleteAccount).toHaveBeenCalledWith('token-1', 'Secret123');
+    expect(clearLocalData).toHaveBeenCalledTimes(1);
+    expect(state()).toMatchObject({ status: 'signedOut', user: null });
+    expect(await loadToken()).toBeNull();
+  });
+
+  it('removes the PIN as well', async () => {
+    await usePinStore.getState().restore();
+    await usePinStore.getState().setPin('123456');
+    expect(secureStore.has('auth.pin')).toBe(true);
+    service.deleteAccount.mockResolvedValue();
+
+    await state().deleteAccount('Secret123');
+
+    expect(secureStore.has('auth.pin')).toBe(false);
+    expect(usePinStore.getState()).toMatchObject({ status: 'none', locked: false });
+  });
+
+  it('keeps the PIN when the service refuses', async () => {
+    await usePinStore.getState().restore();
+    await usePinStore.getState().setPin('123456');
+    service.deleteAccount.mockRejectedValue(new AuthError('network'));
+
+    await expect(state().deleteAccount('Secret123')).rejects.toBeInstanceOf(AuthError);
+
+    expect(secureStore.has('auth.pin')).toBe(true);
+  });
+
+  it('removes nothing, and stays signed in, when the service refuses', async () => {
+    service.deleteAccount.mockRejectedValue(new AuthError('invalidCredentials'));
+    const clearLocalData = jest.fn();
+
+    await expect(state().deleteAccount('nope', clearLocalData)).rejects.toMatchObject({
+      code: 'invalidCredentials',
+    });
+
+    expect(clearLocalData).not.toHaveBeenCalled();
+    expect(state()).toMatchObject({ status: 'signedIn', user: anna });
+    expect(await loadToken()).toBe('token-1');
+  });
+
+  it('rejects with invalidSession, without calling the service, when there is no token', async () => {
+    await clearToken();
+
+    await expect(state().deleteAccount('Secret123')).rejects.toMatchObject({ code: 'invalidSession' });
+
+    expect(service.deleteAccount).not.toHaveBeenCalled();
   });
 });
 

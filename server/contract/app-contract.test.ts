@@ -102,6 +102,27 @@ describe('the app\'s service against the server', () => {
     expect(await failureOf(appService.getUser(token))).toMatchObject({ code: 'invalidSession' });
   });
 
+  it('deleting the account removes it: the token stops working and the address is free again', async () => {
+    const { token } = await signUp();
+
+    await appService.deleteAccount(token, 'Secret123');
+
+    expect(await failureOf(appService.getUser(token))).toMatchObject({ code: 'invalidSession' });
+    expect(await failureOf(appService.signIn({ email: 'anna@example.com', password: 'Secret123' }))).toMatchObject({
+      code: 'invalidCredentials',
+    });
+    await expect(signUp()).resolves.toBeDefined();
+  });
+
+  it('deleting the account with a wrong password is invalidCredentials and keeps the account', async () => {
+    const { token } = await signUp();
+
+    expect(await failureOf(appService.deleteAccount(token, 'Wrong-Secret-1'))).toMatchObject({
+      code: 'invalidCredentials',
+    });
+    expect(await appService.getUser(token)).toMatchObject({ email: 'anna@example.com' });
+  });
+
   it('a token that is unknown is "invalidSession", so the app logs the user out', async () => {
     const error = await failureOf(appService.getUser('A'.repeat(43)));
     expect(error).toBeInstanceOf(AuthError);

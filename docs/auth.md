@@ -290,8 +290,15 @@ tried against it: a wrong password, an email that is taken, and a server that is
 - **Terms and privacy policy.** The sign-up screen has a required checkbox with the text "I accept
   the Terms of Use and the Privacy Policy". **No such documents exist yet and nothing is linked**,
   so the wording is a placeholder. The text and the documents must come from **Legal**.
-- **Delete account and data.** The row in Settings is still a disabled placeholder. Erasing an
-  account needs the back end.
+- **Delete account.** Built: **Settings > Account > Delete account** opens a
+  dialog that asks for the password again, then calls `POST /v1/auth/delete-account`. Only when
+  the server has deleted the account does the app erase this device: the token, the PIN, and all
+  trips and stops (the sample trips do not come back). Theme and language stay, since they are
+  not about the person. A wrong password, no connection or a limit leaves everything as it was
+  and shows a message in the dialog. The stand-in service accepts any password but
+  `wrong-password`. Trips are not on the server yet, so there is nothing else to delete there;
+  **when they move to the server, deleting the account must delete them too.** What the server
+  and its backups and logs keep, and for how long, is for your **Data Privacy Officer** to decide.
 - **Sign in with Apple and Google.** Not built. If social sign-in is added on iOS, check Apple's
   current App Store rules for Sign in with Apple.
 

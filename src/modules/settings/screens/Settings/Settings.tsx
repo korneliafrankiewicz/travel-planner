@@ -10,11 +10,13 @@ import { resetSampleData } from '@/modules/trips/screens/TripList/store/resetSam
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import type { SegmentedOption } from '@/shared/ui/SegmentedControl';
 
+import { DeleteAccountDialog } from './components/DeleteAccountDialog';
 import { ProfileCard } from './components/ProfileCard';
 import { SegmentedSetting } from './components/SegmentedSetting';
 import { SettingsRow } from './components/SettingsRow';
 import { SecuritySection } from './components/SecuritySection';
 import { SettingsSection } from './components/SettingsSection';
+import { useDeleteAccount } from './hooks/useDeleteAccount';
 import { useSettingsStore } from './store/settingsStore';
 
 const Settings = () => {
@@ -28,6 +30,7 @@ const Settings = () => {
   const [confirmingLogOut, setConfirmingLogOut] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [resetDone, setResetDone] = useState(false);
+  const deletion = useDeleteAccount();
 
   const handleReset = () => {
     resetSampleData();
@@ -79,9 +82,8 @@ const Settings = () => {
           <SettingsRow title={t('account.logOut.title')} onPress={() => setConfirmingLogOut(true)} />
           <SettingsRow
             title={t('account.deleteAccount.title')}
-            hint={t('comingSoon')}
             destructive
-            disabled
+            onPress={deletion.openDialog}
           />
         </SettingsSection>
 
@@ -111,6 +113,16 @@ const Settings = () => {
           void signOut();
         }}
         onCancel={() => setConfirmingLogOut(false)}
+      />
+
+      <DeleteAccountDialog
+        visible={deletion.open}
+        password={deletion.password}
+        busy={deletion.busy}
+        errorKey={deletion.errorKey}
+        onChangePassword={deletion.changePassword}
+        onConfirm={() => void deletion.submit()}
+        onCancel={deletion.closeDialog}
       />
 
       <ConfirmDialog
