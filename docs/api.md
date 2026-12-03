@@ -106,6 +106,21 @@ elsewhere.
 
 `204` with no body. Errors: `401 invalidSession` (also when the session was already ended).
 
+### `POST /v1/auth/delete-account`
+
+Needs the `Authorization` header. Deletes the account of the session's user **for good**, with
+their sessions and reset links; nothing is kept. The password is asked for again, so a stolen
+session alone cannot do it. Limit: 5 a minute per address.
+
+```json
+{ "password": "Secret123" }
+```
+
+`204` with no body. **Every session of the user ends**, and the email address can be registered
+again. A wrong password is `401 invalidCredentials` (the same answer as a log in) and nothing is
+deleted. Errors: `400 validation`, `401 invalidCredentials`, `401 invalidSession`,
+`429 rateLimited`.
+
 ### `POST /v1/auth/password-reset`
 
 Asks for a reset link. Limit: 5 a minute per address.
@@ -147,6 +162,7 @@ For load balancers. `200 {"status":"ok"}` when the database can be reached, `503
 | `signUp(input)` | `POST /v1/auth/register` → `{ token, user }` |
 | `getUser(token)` | `GET /v1/auth/me` → `user` |
 | `signOut(token)` | `POST /v1/auth/logout` |
+| `deleteAccount(token, password)` | `POST /v1/auth/delete-account` |
 | `requestPasswordReset(email)` | `POST /v1/auth/password-reset` |
 | `confirmPasswordReset(token, password)` | `POST /v1/auth/password-reset/confirm` |
 

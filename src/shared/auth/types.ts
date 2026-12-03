@@ -52,6 +52,9 @@ export type AuthService = {
   signOut: (token: string) => Promise<void>;
   // Checks a saved token and gives back the user it belongs to.
   getUser: (token: string) => Promise<User>;
+  // Deletes the account and everything the server keeps for it, for good. The password is asked
+  // for again. Rejects with `invalidCredentials` when it is wrong.
+  deleteAccount: (token: string, password: string) => Promise<void>;
   // Starts a password reset. Resolves in the same way whether or not the address has an
   // account, so the answer cannot be used to find out who has one.
   requestPasswordReset: (email: string) => Promise<void>;

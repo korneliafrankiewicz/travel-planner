@@ -42,6 +42,11 @@ export const loginSchema = z.strictObject({
   password: z.string().min(1, 'is required').max(MAX_PASSWORD_LENGTH, 'is too long'),
 });
 
+// Deleting an account asks for the password again, so a stolen session alone cannot do it.
+export const deleteAccountSchema = z.strictObject({
+  password: z.string().min(1, 'is required').max(MAX_PASSWORD_LENGTH, 'is too long'),
+});
+
 export const passwordResetSchema = z.strictObject({ email });
 
 export const passwordResetConfirmSchema = z.strictObject({
@@ -51,6 +56,7 @@ export const passwordResetConfirmSchema = z.strictObject({
 
 export type RegisterInput = z.output<typeof registerSchema>;
 export type LoginInput = z.output<typeof loginSchema>;
+export type DeleteAccountInput = z.output<typeof deleteAccountSchema>;
 
 // The part of a user the app may see. The password hash never leaves the server.
 export type PublicUser = { id: string; name: string; email: string };

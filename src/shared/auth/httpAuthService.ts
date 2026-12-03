@@ -135,6 +135,14 @@ export const createHttpAuthService = ({
     getUser: async (token) =>
       parse(meSchema, await request('GET', '/v1/auth/me', { token, expectedStatus: 200 })).user,
 
+    deleteAccount: async (token, password) => {
+      await request('POST', '/v1/auth/delete-account', {
+        token,
+        body: { password },
+        expectedStatus: 204,
+      });
+    },
+
     requestPasswordReset: async (email) => {
       await request('POST', '/v1/auth/password-reset', { body: { email }, expectedStatus: 202 });
     },

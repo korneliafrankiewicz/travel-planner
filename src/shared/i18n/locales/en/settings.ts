@@ -1,6 +1,5 @@
 export const settings = {
   screenTitle: 'Settings',
-  comingSoon: 'Coming soon',
   sections: {
     appearance: 'Appearance',
     security: 'Security',
@@ -94,7 +93,23 @@ export const settings = {
       },
     },
     deleteAccount: {
-      title: 'Delete account and data',
+      title: 'Delete account',
+      dialog: {
+        title: 'Delete your account?',
+        message:
+          'This permanently deletes your account and all your trips and stops, and removes your PIN from this device. It cannot be undone. Enter your password to confirm.',
+        password: 'Password',
+        confirm: 'Delete everything',
+        confirming: 'Deleting…',
+        cancel: 'Cancel',
+        errors: {
+          required: 'Enter your password',
+          invalidCredentials: 'Wrong password',
+          rateLimited: 'Too many attempts. Wait a minute and try again.',
+          network: 'Could not reach the server. Check your connection and try again.',
+          unknown: 'Something went wrong. Please try again.',
+        },
+      },
     },
   },
   developer: {

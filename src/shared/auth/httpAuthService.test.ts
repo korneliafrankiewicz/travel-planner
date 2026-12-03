@@ -107,6 +107,22 @@ describe('the requests', () => {
     expect(headersOf(calls[0]!.init).Authorization).toBe('Bearer the-token');
   });
 
+  it('delete the account: POST /v1/auth/delete-account with the password, and the token', async () => {
+    const { service, calls } = serviceWith(answer(204));
+
+    await service.deleteAccount('the-token', 'Secret123');
+
+    expect(calls[0]!.url).toBe(`${BASE}/v1/auth/delete-account`);
+    expect(calls[0]!.init.method).toBe('POST');
+    expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ password: 'Secret123' });
+    expect(headersOf(calls[0]!.init).Authorization).toBe('Bearer the-token');
+  });
+
+  it('a wrong password when deleting the account is invalidCredentials', async () => {
+    const { service } = serviceWith(errorAnswer(401, 'invalidCredentials'));
+    expect(await failureOf(service.deleteAccount('t', 'nope'))).toMatchObject({ code: 'invalidCredentials' });
+  });
+
   it('ask for a reset link: POST /v1/auth/password-reset with the email', async () => {
     const { service, calls } = serviceWith(answer(202, {}));
 

@@ -3,7 +3,6 @@ import type { Translations } from '../../types';
 
 export const settings: Translations<typeof en> = {
   screenTitle: 'Ustawienia',
-  comingSoon: 'Wkrótce',
   sections: {
     appearance: 'Wygląd',
     security: 'Zabezpieczenia',
@@ -96,7 +95,23 @@ export const settings: Translations<typeof en> = {
       },
     },
     deleteAccount: {
-      title: 'Usuń konto i dane',
+      title: 'Usuń konto',
+      dialog: {
+        title: 'Usunąć konto?',
+        message:
+          'To trwale usunie Twoje konto oraz wszystkie podróże i przystanki, a także PIN z tego urządzenia. Nie można tego cofnąć. Aby potwierdzić, wpisz hasło.',
+        password: 'Hasło',
+        confirm: 'Usuń wszystko',
+        confirming: 'Usuwanie…',
+        cancel: 'Anuluj',
+        errors: {
+          required: 'Wpisz hasło',
+          invalidCredentials: 'Nieprawidłowe hasło',
+          rateLimited: 'Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.',
+          network: 'Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.',
+          unknown: 'Coś poszło nie tak. Spróbuj ponownie.',
+        },
+      },
     },
   },
   developer: {

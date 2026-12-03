@@ -32,6 +32,8 @@ together.
   [Authentication](auth.md), [Back end](backend.md) and [API](api.md). A release must use a real
   server.
 - **PIN lock** (6 digits, kept in secure storage), **biometric unlock**, **Lock after** (when the app asks again) and the **Protect your trips** offer after sign up are built; see [Authentication](auth.md#the-pin-lock).
-- Not done yet: trips and stops on the server, "Delete account and data" in Settings, walking or
+- **Delete account** in Settings is built (it asks for the password; see
+  [Authentication](auth.md)).
+- Not done yet: trips and stops on the server, walking or
   driving routes (distances are straight lines), and the Google Maps API key that Android
   release builds need.

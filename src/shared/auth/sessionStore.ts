@@ -25,6 +25,10 @@ type SessionState = {
   signIn: (credentials: Credentials) => Promise<void>;
   signUp: (input: SignUpInput) => Promise<void>;
   signOut: () => Promise<void>;
+  // Deletes the account on the server (the password is asked for again), then everything this
+  // device keeps for it: the token, the PIN, and what `clearLocalData` removes. Rejects with an
+  // AuthError, and then nothing is removed, so the person can try again.
+  deleteAccount: (password: string, clearLocalData?: () => void | Promise<void>) => Promise<void>;
 };
 
 const userSchema = z.object({ id: z.string().min(1), name: z.string(), email: z.string() });
@@ -88,6 +92,19 @@ export const useSessionStore = create<SessionState>()(
         await clearToken();
         // The PIN belongs to this session, so the next person to log in starts without one.
         await usePinStore.getState().removePin();
+        set({ status: 'signedOut', user: null });
+      },
+
+      deleteAccount: async (password, clearLocalData) => {
+        const token = await loadToken();
+        if (token === null) {
+          throw new AuthError('invalidSession');
+        }
+        await authService.deleteAccount(token, password);
+        // The account is gone, so from here on the device is cleaned up whatever happens.
+        await clearToken();
+        await usePinStore.getState().removePin();
+        await clearLocalData?.();
         set({ status: 'signedOut', user: null });
       },
     }),

@@ -4,7 +4,7 @@ import { HttpError } from '../errors.js';
 import type { Mailer } from '../mail/mailer.js';
 import { hashPassword, needsRehash, paramsFor, verifyPassword } from './password.js';
 import * as repository from './repository.js';
-import type { LoginInput, PublicUser, RegisterInput } from './schemas.js';
+import type { DeleteAccountInput, LoginInput, PublicUser, RegisterInput } from './schemas.js';
 import { generateToken, hashToken } from './tokens.js';
 
 type Log = { error: (details: unknown, message: string) => void };
@@ -99,6 +99,17 @@ export const createAuthService = ({ db, config, mailer, log, now }: AuthServiceD
         throw new HttpError(401, 'invalidSession', 'The session is not valid');
       }
       return toPublicUser(user);
+    },
+
+    // Removes the account and everything that belongs to it, after the password was checked
+    // again. Every session of the user ends with it. Wrong password: the same answer as a log in.
+    deleteAccount: async (userId: string, input: DeleteAccountInput): Promise<void> => {
+      const user = await repository.findUserById(db, userId);
+      const matches = await verifyPassword(input.password, user?.passwordHash ?? (await decoy()));
+      if (user === null || !matches) {
+        throw new HttpError(401, 'invalidCredentials', 'Wrong password');
+      }
+      await repository.deleteUser(db, user.id);
     },
 
     // Starts a password reset. It answers at once and does the work afterwards, whether or not
