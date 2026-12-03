@@ -1,6 +1,6 @@
 # Authentication
 
-Log in, sign up and password reset. The screens, the session handling and the secure storage of the
+Log in, sign up, password reset and a PIN lock. The screens, the session handling and the secure storage of the
 token are real. The part that talks to a server is chosen by one setting: the **real back end** in
 `server/` ([Back end](backend.md)), or a **stand-in** that runs inside the app so it can be tried
 without a server.
@@ -22,6 +22,8 @@ Launch → splash → "Checking your session…" spinner
 | Create account | `/sign-up` | Name, email, password (with a strength meter), confirmation, terms |
 | Forgot password | `/forgot-password` | Email, then a "Check your email" confirmation |
 | Choose a new password | `/reset-password?token=...` | Opened by the link in the reset email: new password, confirmation |
+| Unlock | `/unlock` | Shown at app start when a PIN is set and someone is logged in: the 6-digit PIN |
+| Set, change or remove the PIN | `/set-pin?mode=change` (or `remove`; none means set) | Opened from **Settings > Security** |
 
 Every button that sends a request shows a **spinner**, ignores more taps and locks the fields
 until the answer comes. Errors that belong to one field show under it. Errors of the whole form
@@ -66,6 +68,7 @@ describe this: <https://docs.expo.dev/router/advanced/protected.md>.
 | What | Where | Why |
 | --- | --- | --- |
 | The **token** that proves the session | Secure storage (Android Keystore, iOS Keychain) | A secret |
+| The **PIN**: a salt, a hash and the count of wrong guesses | Secure storage, one entry (`auth.pin`) | A secret, and the counter must not be editable |
 | The **user's name and email** | App storage (`session`, AsyncStorage) | So the app can start **offline** |
 | A **password** | **Nowhere.** Not saved, not logged | Never stored |
 
@@ -82,6 +85,48 @@ describe this: <https://docs.expo.dev/router/advanced/protected.md>.
   after a reinstall is acceptable.
 - Saving never throws. A token that cannot be read counts as "no token", and one that cannot be
   saved lives until the app closes.
+
+## The PIN lock
+
+A 6-digit PIN **unlocks a session that already exists**. It does not replace the password: the
+user logs in with email and password first, then sets a PIN in **Settings > Security > Set PIN**.
+
+| Part | File |
+| --- | --- |
+| Hashing the PIN | `src/shared/auth/pinCrypto.ts` |
+| How wrong guesses are slowed down | `src/shared/auth/pinLockout.ts` |
+| Where the PIN is kept | `src/shared/auth/pinStorage.ts` |
+| The state of the PIN and the lock | `src/shared/auth/pinStore.ts` (`usePinStore`) |
+| The keypad | `src/modules/auth/components/PinPad.tsx` |
+| The screens | `src/modules/auth/screens/UnlockPin`, `.../SetPin` |
+
+- **When it locks.** Only on a **cold start**: when the app opens and a PIN is saved, `locked` is
+  true until the right PIN is entered. There is no locking after the app was in the background.
+  The root layout has a third `Stack.Protected` guard: the app is for `signedIn && !locked`, the
+  Unlock screen for `signedIn && locked`. The app waits for the PIN to be looked for before it
+  shows any screen, so the app never flashes before the lock.
+- **What is stored.** A random salt and the SHA-256 of salt and PIN, never the PIN. They are in
+  secure storage, with `WHEN_UNLOCKED_THIS_DEVICE_ONLY`. The counter of wrong guesses is in the
+  same entry and **not** in AsyncStorage, because that is a plain file that could be edited to
+  start guessing again.
+- **Why a hash is not enough.** A 6-digit PIN has a million values, so anyone who gets the hash
+  can try them all. The protection is the secure storage plus the limit on guesses in the app.
+- **Wrong guesses.** The first four have no wait. The fifth waits 30 seconds, then 1 minute,
+  5 minutes, 15 minutes and 1 hour. After the **tenth** wrong guess the user is **logged out**
+  and has to use the password. A wait survives closing the app, and during a wait even the right
+  PIN is refused. The wait uses the device clock, so setting the clock back shortens it.
+- **Changing or removing** asks for the current PIN first, and counts wrong guesses in the same
+  way, so a picked-up unlocked phone cannot swap or drop the PIN.
+- **Forgot the PIN.** The link on the Unlock screen logs the user out (after a confirmation). The
+  PIN is deleted with the session.
+- **The PIN belongs to the session.** It is deleted on log out, when the saved session is no
+  longer valid, and when a PIN is found without a session. If the PIN cannot be read at the
+  moment it is checked, the user is logged out rather than let in.
+- **Web.** There is no secure storage, so the PIN is **not available**: the Settings row is
+  disabled and says so.
+- **Not built yet:** biometric unlock (the switch in Settings is a placeholder), locking after
+  the app was in the background (the "Lock after" row is a placeholder), and offering a PIN right
+  after the first log in.
 
 ## Which service the app uses
 
@@ -178,6 +223,9 @@ tried against it: a wrong password, an email that is taken, and a server that is
 - With the stand-in, password reset sends nothing; with the real server in development the link is
   printed in the server's log, because no email provider is connected yet.
 - There is no email verification, no "log out everywhere", and no change of password (only a reset).
+- The PIN is checked on the device only. Someone with the unlocked phone's secure storage and
+  enough time could still try PINs outside the app, which is why a longer password remains the real
+  credential.
 - Plain `http://` to a server works in Expo Go but is blocked by default in development builds on
   Android and iOS (and in every release build). Use https, or add an exception for development.
 - The terms checkbox text is not linked to documents.

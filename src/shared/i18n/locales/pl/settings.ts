@@ -28,8 +28,16 @@ export const settings: Translations<typeof en> = {
     biometric: {
       title: 'Odblokowanie biometryczne',
     },
+    setPin: {
+      title: 'Ustaw PIN',
+      hint: 'Wyłączony',
+      unavailable: 'Niedostępne na tym urządzeniu',
+    },
     changePin: {
       title: 'Zmień PIN',
+    },
+    removePin: {
+      title: 'Usuń PIN',
     },
     lockAfter: {
       title: 'Blokuj po',

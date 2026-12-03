@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { flushStorage } from '@/test-utils/storeTestUtils';
 
 import { authService } from './authService';
+import { usePinStore } from './pinStore';
 import { useSessionStore } from './sessionStore';
 import { clearToken, loadToken, saveToken } from './tokenStorage';
 import { AuthError, type User } from './types';
@@ -36,6 +37,7 @@ beforeEach(async () => {
   await clearToken();
   await AsyncStorage.clear();
   useSessionStore.setState({ status: 'loading', user: null });
+  usePinStore.setState({ status: 'unknown', locked: false, failedAttempts: 0, lockedUntil: 0 });
 });
 
 describe('restore', () => {
@@ -255,5 +257,62 @@ describe('what is saved on the device', () => {
     expect(state().user).toEqual(anna);
     // Reading the user does not sign anyone in; the saved session is still to be checked.
     expect(state().status).toBe('loading');
+  });
+});
+
+describe('the PIN', () => {
+  const savePin = async () => {
+    await usePinStore.getState().restore();
+    await usePinStore.getState().setPin('123456');
+    expect(secureStore.has('auth.pin')).toBe(true);
+  };
+
+  it('is deleted when the user signs out, so the next person to log in starts without one', async () => {
+    await savePin();
+
+    await state().signOut();
+
+    expect(secureStore.has('auth.pin')).toBe(false);
+    expect(usePinStore.getState()).toMatchObject({ status: 'none', locked: false });
+  });
+
+  it('is deleted when the saved session is no longer valid', async () => {
+    await savePin();
+    await saveToken('stale');
+    service.getUser.mockRejectedValue(new AuthError('invalidSession'));
+
+    await state().restore();
+
+    expect(secureStore.has('auth.pin')).toBe(false);
+  });
+
+  it('is deleted when there is a PIN but no session at all', async () => {
+    await savePin();
+    await clearToken();
+
+    await state().restore();
+
+    expect(state().status).toBe('signedOut');
+    expect(secureStore.has('auth.pin')).toBe(false);
+  });
+
+  it('stays when the app starts offline with a saved user', async () => {
+    await savePin();
+    await saveToken('token-1');
+    useSessionStore.setState({ user: anna });
+    service.getUser.mockRejectedValue(new AuthError('network'));
+
+    await state().restore();
+
+    expect(state().status).toBe('signedIn');
+    expect(secureStore.has('auth.pin')).toBe(true);
+  });
+
+  it('is not touched by logging in', async () => {
+    service.signIn.mockResolvedValue({ token: 'token-1', user: anna });
+
+    await state().signIn({ email: 'anna@example.com', password: 'secret123' });
+
+    expect(usePinStore.getState().locked).toBe(false);
   });
 });

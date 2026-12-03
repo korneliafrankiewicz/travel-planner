@@ -47,6 +47,49 @@ export const auth = {
     linkNotWorking: 'Link not working?',
     newOne: 'Request a new one',
   },
+  pin: {
+    set: {
+      title: 'Set a PIN',
+      subtitle: 'Choose a 6-digit PIN to unlock the app when you open it.',
+      confirmTitle: 'Confirm your PIN',
+      confirmSubtitle: 'Enter the same PIN once more.',
+    },
+    change: {
+      currentTitle: 'Enter your current PIN',
+      currentSubtitle: 'We need it before you can choose a new one.',
+      newTitle: 'Choose a new PIN',
+    },
+    remove: {
+      title: 'Remove your PIN',
+      subtitle: 'Enter your PIN to turn the lock off.',
+    },
+    unlock: {
+      title: 'Enter your PIN',
+      subtitle: 'Unlock the app to see your trips.',
+      forgot: 'Forgot your PIN?',
+      forgotConfirm: {
+        title: 'Log out?',
+        message:
+          'You will log in again with your email and password. Your trips stay on this device.',
+        confirm: 'Log out',
+        cancel: 'Cancel',
+      },
+    },
+    errors: {
+      mismatch: 'The PINs do not match. Start again.',
+      wrong: 'Wrong PIN',
+      wrongWithAttempts_one: 'Wrong PIN. {{count}} attempt left before you are logged out.',
+      wrongWithAttempts_other: 'Wrong PIN. {{count}} attempts left before you are logged out.',
+      waiting: 'Too many wrong attempts. Try again in {{time}}.',
+      saveFailed: 'The PIN could not be saved. Please try again.',
+      unsupported: 'A PIN is not available on this device.',
+    },
+    keypad: {
+      label: 'PIN keypad',
+      delete: 'Delete the last digit',
+      progress: '{{count}} of {{total}} digits entered',
+    },
+  },
   fields: {
     name: {
       label: 'Name',

@@ -12,12 +12,24 @@ type AuthScreenProps = {
   subtitle?: string;
   // Shows a back button. The first screen of the flow (Welcome) has none.
   showBack?: boolean;
+  // More space between the title, the subtitle and the content. Used by the PIN screens, where
+  // the keypad would otherwise sit too close to the text above it.
+  spacious?: boolean;
+  // Centers the title and the subtitle.
+  centered?: boolean;
   children: ReactNode;
 };
 
 // The layout the log in, sign up and password reset screens share: a back button, a title and a
 // form that moves up out of the keyboard's way.
-export const AuthScreen = ({ title, subtitle, showBack = true, children }: AuthScreenProps) => {
+export const AuthScreen = ({
+  title,
+  subtitle,
+  showBack = true,
+  spacious = false,
+  centered = false,
+  children,
+}: AuthScreenProps) => {
   const { t } = useTranslation('common');
   const { colors } = useTheme();
   const router = useRouter();
@@ -50,13 +62,22 @@ export const AuthScreen = ({ title, subtitle, showBack = true, children }: AuthS
         <ScrollView
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.content}>
-          <View style={styles.titles}>
-            <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
+          contentContainerStyle={[styles.content, spacious && styles.contentSpacious]}>
+          <View style={[styles.titles, spacious && styles.titlesSpacious]}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.title, centered && styles.centeredText, { color: colors.textPrimary }]}>
               {title}
             </Text>
             {subtitle !== undefined && (
-              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>
+              <Text
+                style={[
+                  styles.subtitle,
+                  centered && styles.centeredText,
+                  { color: colors.textSecondary },
+                ]}>
+                {subtitle}
+              </Text>
             )}
           </View>
           {children}
@@ -88,8 +109,17 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
     gap: spacing.xl,
   },
+  contentSpacious: {
+    gap: spacing.xxl,
+  },
   titles: {
     gap: spacing.sm,
+  },
+  centeredText: {
+    textAlign: 'center',
+  },
+  titlesSpacious: {
+    gap: spacing.lg,
   },
   title: {
     ...typography.screenTitle,

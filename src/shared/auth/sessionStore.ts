@@ -6,6 +6,7 @@ import { createSafeJsonStorage } from '@/shared/store/safeStorage';
 import { usePersistHydrated } from '@/shared/store/usePersistHydrated';
 
 import { authService } from './authService';
+import { usePinStore } from './pinStore';
 import { clearToken, loadToken, saveToken } from './tokenStorage';
 import { AuthError, type Credentials, type SignUpInput, type User } from './types';
 
@@ -37,6 +38,8 @@ export const useSessionStore = create<SessionState>()(
       restore: async () => {
         const token = await loadToken();
         if (token === null) {
+          // A PIN only unlocks a session, so one left behind without a session is of no use.
+          await usePinStore.getState().removePin();
           set({ status: 'signedOut', user: null });
           return;
         }
@@ -47,6 +50,7 @@ export const useSessionStore = create<SessionState>()(
           if (error instanceof AuthError && error.code === 'invalidSession') {
             // The server no longer accepts this token, so it is of no use.
             await clearToken();
+            await usePinStore.getState().removePin();
             set({ status: 'signedOut', user: null });
             return;
           }
@@ -79,6 +83,8 @@ export const useSessionStore = create<SessionState>()(
           }
         }
         await clearToken();
+        // The PIN belongs to this session, so the next person to log in starts without one.
+        await usePinStore.getState().removePin();
         set({ status: 'signedOut', user: null });
       },
     }),

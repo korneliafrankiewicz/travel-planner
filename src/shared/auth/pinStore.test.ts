@@ -1,0 +1,239 @@
+import * as SecureStore from 'expo-secure-store';
+
+import { MAX_ATTEMPTS } from './pinLockout';
+import { usePinStore } from './pinStore';
+import { loadPinRecord } from './pinStorage';
+
+const secureStore = (SecureStore as unknown as { __store: Map<string, string> }).__store;
+const isAvailable = jest.mocked(SecureStore.isAvailableAsync);
+
+const state = () => usePinStore.getState();
+const NOW = 1_700_000_000_000;
+
+const resetStore = () =>
+  usePinStore.setState({
+    status: 'unknown',
+    locked: false,
+    failedAttempts: 0,
+    lockedUntil: 0,
+    supported: false,
+  });
+
+// Guesses a wrong PIN `times` times, moving the clock past each wait so none of them is refused.
+const guessWrong = async (times: number) => {
+  let now = NOW;
+  const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => now);
+  for (let guess = 0; guess < times; guess++) {
+    const result = await state().verifyPin('000000');
+    if (result.type === 'wrong' && result.lockedUntil > 0) {
+      now = result.lockedUntil + 1;
+    }
+  }
+  nowSpy.mockRestore();
+};
+
+beforeEach(() => {
+  secureStore.clear();
+  jest.clearAllMocks();
+  isAvailable.mockResolvedValue(true);
+  resetStore();
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe('restore (the app starts)', () => {
+  it('finds no PIN and stays unlocked', async () => {
+    await state().restore();
+
+    expect(state()).toMatchObject({ status: 'none', locked: false, supported: true });
+  });
+
+  it('locks the app when a PIN is saved', async () => {
+    await state().setPin('123456');
+    resetStore();
+
+    await state().restore();
+
+    expect(state()).toMatchObject({ status: 'set', locked: true, supported: true });
+  });
+
+  it('brings back a wait that was running when the app closed', async () => {
+    await state().setPin('123456');
+    await guessWrong(5);
+    resetStore();
+
+    await state().restore();
+
+    expect(state().failedAttempts).toBe(5);
+    expect(state().lockedUntil).toBeGreaterThan(0);
+  });
+
+  it('finds no PIN, and says so, where there is no secure storage', async () => {
+    isAvailable.mockResolvedValue(false);
+
+    await state().restore();
+
+    expect(state()).toMatchObject({ status: 'none', locked: false, supported: false });
+  });
+});
+
+describe('setPin', () => {
+  it('saves a salted hash, never the PIN', async () => {
+    expect(await state().setPin('123456')).toBe(true);
+
+    const raw = secureStore.get('auth.pin') as string;
+    expect(raw).not.toContain('123456');
+    expect(await loadPinRecord()).toMatchObject({ failedAttempts: 0, lockedUntil: 0 });
+    expect(state()).toMatchObject({ status: 'set', locked: false });
+  });
+
+  it('gives the same PIN a different hash each time it is set', async () => {
+    await state().setPin('123456');
+    const first = await loadPinRecord();
+    await state().setPin('123456');
+    const second = await loadPinRecord();
+
+    expect(second?.salt).not.toBe(first?.salt);
+    expect(second?.hash).not.toBe(first?.hash);
+  });
+
+  it.each(['12345', '1234567', 'abcdef', ''])('refuses "%s"', async (pin) => {
+    expect(await state().setPin(pin)).toBe(false);
+
+    expect(secureStore.has('auth.pin')).toBe(false);
+    expect(state().status).toBe('unknown');
+  });
+
+  it('says so, and changes nothing, when it cannot be saved', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    jest.mocked(SecureStore.setItemAsync).mockRejectedValueOnce(new Error('keychain'));
+
+    expect(await state().setPin('123456')).toBe(false);
+    expect(state().status).toBe('unknown');
+  });
+
+  it('starts the count of wrong guesses again', async () => {
+    await state().setPin('123456');
+    await guessWrong(2);
+    await state().setPin('654321');
+
+    expect(state().failedAttempts).toBe(0);
+    expect(await loadPinRecord()).toMatchObject({ failedAttempts: 0 });
+  });
+});
+
+describe('verifyPin', () => {
+  beforeEach(async () => {
+    await state().setPin('123456');
+    usePinStore.setState({ locked: true });
+  });
+
+  it('opens the lock for the right PIN', async () => {
+    expect(await state().verifyPin('123456')).toEqual({ type: 'ok' });
+
+    expect(state().locked).toBe(false);
+  });
+
+  it('keeps the lock closed for a wrong PIN and counts the guess', async () => {
+    expect(await state().verifyPin('111111')).toEqual({
+      type: 'wrong',
+      failedAttempts: 1,
+      lockedUntil: 0,
+    });
+
+    expect(state().locked).toBe(true);
+    expect(state().failedAttempts).toBe(1);
+    expect(await loadPinRecord()).toMatchObject({ failedAttempts: 1 });
+  });
+
+  it('counts a PIN that is not six digits as a wrong guess', async () => {
+    expect((await state().verifyPin('1234')).type).toBe('wrong');
+  });
+
+  it('forgets the wrong guesses after the right PIN', async () => {
+    await state().verifyPin('111111');
+    await state().verifyPin('222222');
+    await state().verifyPin('123456');
+
+    expect(state().failedAttempts).toBe(0);
+    expect(await loadPinRecord()).toMatchObject({ failedAttempts: 0, lockedUntil: 0 });
+  });
+
+  it('does not make the user wait for the first four wrong guesses', async () => {
+    for (let guess = 1; guess <= 4; guess++) {
+      const result = await state().verifyPin('111111');
+      expect(result).toMatchObject({ type: 'wrong', lockedUntil: 0 });
+    }
+  });
+
+  it('makes the user wait after the fifth wrong guess', async () => {
+    jest.spyOn(Date, 'now').mockReturnValue(NOW);
+    for (let guess = 1; guess <= 4; guess++) {
+      await state().verifyPin('111111');
+    }
+
+    const result = await state().verifyPin('111111');
+
+    expect(result).toEqual({ type: 'wrong', failedAttempts: 5, lockedUntil: NOW + 30_000 });
+    expect(state().lockedUntil).toBe(NOW + 30_000);
+  });
+
+  it('does not even look at the PIN during a wait, so the right one is refused too', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(NOW);
+    for (let guess = 1; guess <= 5; guess++) {
+      await state().verifyPin('111111');
+    }
+
+    expect(await state().verifyPin('123456')).toEqual({
+      type: 'waiting',
+      lockedUntil: NOW + 30_000,
+    });
+    expect(state().locked).toBe(true);
+    // The refused try is not a guess, so it does not make the wait longer.
+    expect(await loadPinRecord()).toMatchObject({ failedAttempts: 5 });
+
+    now.mockReturnValue(NOW + 30_001);
+    expect(await state().verifyPin('123456')).toEqual({ type: 'ok' });
+  });
+
+  it('cannot be started again by restarting the app', async () => {
+    jest.spyOn(Date, 'now').mockReturnValue(NOW);
+    for (let guess = 1; guess <= 5; guess++) {
+      await state().verifyPin('111111');
+    }
+    resetStore();
+    await state().restore();
+
+    expect(await state().verifyPin('123456')).toMatchObject({ type: 'waiting' });
+  });
+
+  it('asks the caller to log the user out after the last allowed guess', async () => {
+    await guessWrong(MAX_ATTEMPTS - 1);
+
+    const now = Date.now() + 10 * 60 * 60 * 1000;
+    jest.spyOn(Date, 'now').mockReturnValue(now);
+
+    expect(await state().verifyPin('000000')).toEqual({ type: 'tooManyAttempts' });
+  });
+
+  it('reports that there is no PIN when it cannot be read', async () => {
+    secureStore.clear();
+
+    expect(await state().verifyPin('123456')).toEqual({ type: 'noPin' });
+    expect(state().locked).toBe(true);
+  });
+});
+
+describe('removePin', () => {
+  it('deletes the PIN and opens the lock', async () => {
+    await state().restore();
+    await state().setPin('123456');
+
+    await state().removePin();
+
+    expect(secureStore.has('auth.pin')).toBe(false);
+    expect(state()).toMatchObject({ status: 'none', locked: false, supported: true });
+  });
+});
