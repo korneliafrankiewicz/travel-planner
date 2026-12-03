@@ -1,0 +1,109 @@
+import * as SecureStore from 'expo-secure-store';
+
+import {
+  clearPinRecord,
+  isPinSupported,
+  loadPinRecord,
+  savePinRecord,
+  type PinRecord,
+} from './pinStorage';
+
+const store = (SecureStore as unknown as { __store: Map<string, string> }).__store;
+const isAvailable = jest.mocked(SecureStore.isAvailableAsync);
+
+const record: PinRecord = { salt: 'salt', hash: 'hash', failedAttempts: 2, lockedUntil: 1000 };
+
+beforeEach(() => {
+  store.clear();
+  jest.clearAllMocks();
+  isAvailable.mockResolvedValue(true);
+  // A record that cannot be read is reported in development; the tests that cause it expect that.
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe('on a phone', () => {
+  it('saves the record in secure storage and reads it back', async () => {
+    expect(await savePinRecord(record)).toBe(true);
+
+    expect(await loadPinRecord()).toEqual(record);
+    expect([...store.keys()]).toEqual(['auth.pin']);
+  });
+
+  it('keeps it on this device only', async () => {
+    await savePinRecord(record);
+
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith('auth.pin', expect.any(String), {
+      keychainAccessible: 'WHEN_UNLOCKED_THIS_DEVICE_ONLY',
+    });
+  });
+
+  it('never keeps the PIN itself, only a salt and a hash', async () => {
+    await savePinRecord({ salt: 's', hash: 'h', failedAttempts: 0, lockedUntil: 0 });
+
+    expect(Object.keys(JSON.parse(store.get('auth.pin') as string)).sort()).toEqual([
+      'failedAttempts',
+      'hash',
+      'lockedUntil',
+      'salt',
+    ]);
+  });
+
+  it('reads nothing when no PIN was saved', async () => {
+    expect(await loadPinRecord()).toBeNull();
+  });
+
+  it('forgets the PIN', async () => {
+    await savePinRecord(record);
+    await clearPinRecord();
+
+    expect(await loadPinRecord()).toBeNull();
+  });
+
+  it.each([
+    ['text that is not JSON', 'not json'],
+    ['JSON of another shape', JSON.stringify({ pin: '123456' })],
+    ['a negative counter', JSON.stringify({ ...record, failedAttempts: -1 })],
+    ['an empty hash', JSON.stringify({ ...record, hash: '' })],
+  ])('treats %s as no PIN', async (_name, raw) => {
+    store.set('auth.pin', raw);
+
+    expect(await loadPinRecord()).toBeNull();
+  });
+
+  it('does not throw when secure storage fails', async () => {
+    jest.mocked(SecureStore.getItemAsync).mockRejectedValueOnce(new Error('keychain'));
+    jest.mocked(SecureStore.setItemAsync).mockRejectedValueOnce(new Error('keychain'));
+    jest.mocked(SecureStore.deleteItemAsync).mockRejectedValueOnce(new Error('keychain'));
+
+    expect(await loadPinRecord()).toBeNull();
+    expect(await savePinRecord(record)).toBe(false);
+    await expect(clearPinRecord()).resolves.toBeUndefined();
+  });
+});
+
+describe('where there is no secure storage (the web)', () => {
+  beforeEach(() => {
+    isAvailable.mockResolvedValue(false);
+  });
+
+  it('is not supported', async () => {
+    expect(await isPinSupported()).toBe(false);
+  });
+
+  it('saves nothing anywhere', async () => {
+    expect(await savePinRecord(record)).toBe(false);
+
+    expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
+    expect(await loadPinRecord()).toBeNull();
+  });
+
+  it('is not supported when asking fails either', async () => {
+    isAvailable.mockRejectedValue(new Error('no module'));
+
+    expect(await isPinSupported()).toBe(false);
+  });
+});

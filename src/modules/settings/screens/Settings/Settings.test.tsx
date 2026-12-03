@@ -1,5 +1,6 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
+import { usePinStore } from '@/shared/auth/pinStore';
 import { useSessionStore } from '@/shared/auth/sessionStore';
 import { useStopsStore } from '@/modules/trips/screens/TripList/store/stopsStore';
 import { useTripsStore } from '@/modules/trips/screens/TripList/store/tripsStore';
@@ -26,6 +27,8 @@ beforeEach(async () => {
     user: { id: 'u1', name: 'Anna Nowak', email: 'anna.nowak@example.com' },
     signOut,
   });
+  // A phone that can keep a PIN, with none set yet.
+  usePinStore.setState({ status: 'none', locked: false, supported: true });
   useSettingsStore.setState({ theme: 'light', language: 'en' });
   await i18n.changeLanguage('en');
   mockPush.mockClear();
@@ -108,9 +111,54 @@ describe('Settings screen', () => {
     });
   });
 
+  describe('PIN', () => {
+    it('offers to set a PIN when there is none, and opens the screen for it', async () => {
+      const user = userEvent.setup();
+      await renderWithProviders(<Settings />);
+
+      expect(screen.getByText('Off')).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Change PIN' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Remove PIN' })).toBeNull();
+      await user.press(screen.getByRole('button', { name: 'Set PIN' }));
+
+      expect(mockPush).toHaveBeenCalledWith('/set-pin');
+    });
+
+    it('offers to change or remove the PIN when there is one', async () => {
+      const user = userEvent.setup();
+      usePinStore.setState({ status: 'set' });
+      await renderWithProviders(<Settings />);
+
+      expect(screen.queryByRole('button', { name: 'Set PIN' })).toBeNull();
+      await user.press(screen.getByRole('button', { name: 'Change PIN' }));
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/set-pin', params: { mode: 'change' } });
+      await user.press(screen.getByRole('button', { name: 'Remove PIN' }));
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/set-pin', params: { mode: 'remove' } });
+    });
+
+    it('is disabled, with the reason, where there is no secure storage (the web)', async () => {
+      const user = userEvent.setup();
+      usePinStore.setState({ supported: false });
+      await renderWithProviders(<Settings />);
+
+      expect(screen.getByRole('button', { name: 'Set PIN' })).toBeDisabled();
+      expect(screen.getByText('Not available on this device')).toBeVisible();
+      await user.press(screen.getByRole('button', { name: 'Set PIN' }));
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it('is in Polish when the language is Polish', async () => {
+      usePinStore.setState({ status: 'set' });
+      await i18n.changeLanguage('pl');
+      await renderWithProviders(<Settings />, { language: 'pl' });
+
+      expect(screen.getByRole('button', { name: 'Zmień PIN' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Usuń PIN' })).toBeVisible();
+    });
+  });
+
   describe('placeholder rows', () => {
     it.each([
-      'Change PIN',
       'Lock after',
       'Delete account and data',
     ])('"%s" is shown but disabled until the feature exists', async (name) => {
@@ -232,7 +280,7 @@ describe('developer section', () => {
   it('leaves the placeholder rows in the other sections disabled', async () => {
     await renderWithProviders(<Settings />);
 
-    expect(screen.getByRole('button', { name: 'Change PIN' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Lock after' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Delete account and data' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Reset sample data' })).toBeEnabled();
   });

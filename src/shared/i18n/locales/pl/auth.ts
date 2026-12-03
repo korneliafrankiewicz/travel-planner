@@ -51,6 +51,51 @@ export const auth: Translations<typeof en> = {
     linkNotWorking: 'Link nie działa?',
     newOne: 'Poproś o nowy',
   },
+  pin: {
+    set: {
+      title: 'Ustaw PIN',
+      subtitle: 'Wybierz 6-cyfrowy PIN, którym odblokujesz aplikację po jej otwarciu.',
+      confirmTitle: 'Potwierdź PIN',
+      confirmSubtitle: 'Wpisz ten sam PIN jeszcze raz.',
+    },
+    change: {
+      currentTitle: 'Wpisz obecny PIN',
+      currentSubtitle: 'Potrzebujemy go, zanim wybierzesz nowy.',
+      newTitle: 'Wybierz nowy PIN',
+    },
+    remove: {
+      title: 'Usuń PIN',
+      subtitle: 'Wpisz PIN, aby wyłączyć blokadę.',
+    },
+    unlock: {
+      title: 'Wpisz PIN',
+      subtitle: 'Odblokuj aplikację, aby zobaczyć swoje podróże.',
+      forgot: 'Nie pamiętasz PIN-u?',
+      forgotConfirm: {
+        title: 'Wylogować się?',
+        message:
+          'Zalogujesz się ponownie za pomocą adresu e-mail i hasła. Twoje podróże zostają na tym urządzeniu.',
+        confirm: 'Wyloguj się',
+        cancel: 'Anuluj',
+      },
+    },
+    errors: {
+      mismatch: 'PIN-y nie są takie same. Zacznij od nowa.',
+      wrong: 'Zły PIN',
+      wrongWithAttempts_one: 'Zły PIN. Zostaje {{count}} próba przed wylogowaniem.',
+      wrongWithAttempts_few: 'Zły PIN. Zostają {{count}} próby przed wylogowaniem.',
+      wrongWithAttempts_many: 'Zły PIN. Zostaje {{count}} prób przed wylogowaniem.',
+      wrongWithAttempts_other: 'Zły PIN. Zostaje {{count}} próby przed wylogowaniem.',
+      waiting: 'Zbyt wiele błędnych prób. Spróbuj ponownie za {{time}}.',
+      saveFailed: 'Nie udało się zapisać PIN-u. Spróbuj ponownie.',
+      unsupported: 'PIN nie jest dostępny na tym urządzeniu.',
+    },
+    keypad: {
+      label: 'Klawiatura PIN',
+      delete: 'Usuń ostatnią cyfrę',
+      progress: 'Wpisano {{count}} z {{total}} cyfr',
+    },
+  },
   fields: {
     name: {
       label: 'Imię',

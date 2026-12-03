@@ -26,8 +26,16 @@ export const settings = {
     biometric: {
       title: 'Biometric unlock',
     },
+    setPin: {
+      title: 'Set PIN',
+      hint: 'Off',
+      unavailable: 'Not available on this device',
+    },
     changePin: {
       title: 'Change PIN',
+    },
+    removePin: {
+      title: 'Remove PIN',
     },
     lockAfter: {
       title: 'Lock after',

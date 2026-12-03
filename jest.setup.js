@@ -61,6 +61,19 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
+// Hashing and random bytes come from a native module. In tests they come from Node's own crypto,
+// so a hash is a real SHA-256 and two salts are really different.
+jest.mock('expo-crypto', () => {
+  const nodeCrypto = require('node:crypto');
+  return {
+    CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
+    getRandomBytes: jest.fn((count) => new Uint8Array(nodeCrypto.randomBytes(count))),
+    digestStringAsync: jest.fn(async (algorithm, data) =>
+      nodeCrypto.createHash('sha256').update(data).digest('hex'),
+    ),
+  };
+});
+
 // Tests never use a real auth service, or the stand-in: the module that picks one is replaced by
 // methods that fail loudly. A test that needs the service mocks it itself (see authTestUtils).
 jest.mock('@/shared/auth/authService', () => {
