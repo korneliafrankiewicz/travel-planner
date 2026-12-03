@@ -37,12 +37,13 @@ developers; the app writes its own texts for a code.
 | `invalidSession` | 401 | The token is missing, unknown, expired or ended |
 | `emailTaken` | 409 | An account with this email exists |
 | `invalidResetToken` | 400 | The reset link is unknown, used, or expired |
+| `limitReached` | 409 | The person already has the most trips (200), or the trip the most stops (500), allowed |
 | `notFound` | 404 | No such route |
 | `payloadTooLarge` | 413 | The body is over 10 kB |
 | `rateLimited` | 429 | Too many requests; the `Retry-After` header says how many seconds to wait |
 | `internal` | 500 | A failure of the server; nothing more is said about it |
 
-The first five codes have the same names as the app's `AuthError` codes.
+The first five codes (not `limitReached`) have the same names as the app's `AuthError` codes.
 
 **Cache.** Every answer has `Cache-Control: no-store`.
 
@@ -146,6 +147,106 @@ sessions of the user end**. A password that is not strong enough is a `400 valid
 **not** use up the link. Errors: `400 validation`, `400 invalidResetToken`, `429 rateLimited`.
 
 The app has no screen for this step yet (it needs a link that opens the app).
+
+## Trips and stops
+
+Trips and their stops are kept for the person who made them, and **only that person can see or
+change them**: the id of someone else's trip is answered like an id that does not exist
+(`404 notFound`). All these calls need the `Authorization` header (`401 invalidSession` without
+it), and the same `400 validation` rules as above apply.
+
+The app works offline and syncs later, so the calls are made to be **repeated safely** and to
+**merge**:
+
+- **The app makes the ids.** An id is a uuid. Saving a trip or stop is `PUT` to its id: it creates
+  it, or replaces it. Sending the same thing twice changes nothing.
+- **The newest change wins.** Every change carries `updatedAt`, the time the person made it
+  (ISO, in UTC, e.g. `2026-12-03T10:15:00.000Z`). It is applied when it is **not older** than the
+  saved one. When it is older, nothing changes and the answer holds the saved version, which the
+  app should take. A time in the future is taken as the time of the request.
+- **Deleting leaves a mark.** A deleted trip or stop stays as a record with `"deleted": true`, so
+  the other devices learn of the deletion. Deleting a trip deletes its stops. A later change
+  (newer than the deletion) to a trip brings it back; its stops stay deleted.
+
+### The trip and the stop
+
+```json
+{
+  "id": "11111111-1111-4111-8111-111111111111",
+  "title": "Lisbon city break",
+  "destination": "Lisbon, Portugal",
+  "notes": "",
+  "startDate": "2026-12-13",
+  "endDate": "2026-12-15",
+  "updatedAt": "2026-12-03T10:15:00.000Z",
+  "deleted": false
+}
+```
+
+```json
+{
+  "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "tripId": "11111111-1111-4111-8111-111111111111",
+  "date": "2026-12-13",
+  "type": "meal",
+  "title": "Dinner",
+  "startTime": "19:30",
+  "durationMin": 90,
+  "notes": "",
+  "url": "",
+  "coordinates": { "latitude": 38.7071, "longitude": -9.1457 },
+  "updatedAt": "2026-12-03T10:15:00.000Z",
+  "deleted": false
+}
+```
+
+| Field | Rule |
+| --- | --- |
+| `title` | Trimmed. 1 to 120 characters (trips and stops) |
+| `destination` | Trimmed. Up to 200 characters |
+| `notes` | Up to 2000 characters |
+| `startDate`, `endDate`, `date` | `YYYY-MM-DD`, a date that exists. `endDate` is not before `startDate` |
+| `type` | `lodging`, `meal`, `attraction` or `other` |
+| `startTime` | `HH:mm`, 24 hours |
+| `durationMin` | A whole number, 0 to 1440 |
+| `url` | Empty, or an `https://` link, up to 2000 characters |
+| `coordinates` | `null`, or both `latitude` (−90 to 90) and `longitude` (−180 to 180) |
+
+### `PUT /v1/trips/:id`
+
+The body is the trip **without** `id` and `deleted`. Limit: 120 writes a minute per address.
+
+`200 { "trip": { ... } }` with the trip as it is afterwards. Errors: `400 validation`,
+`404 notFound` (the id is someone else's), `409 limitReached`, `429 rateLimited`.
+
+### `DELETE /v1/trips/:id`
+
+Optional query `?updatedAt=<time>`: when the person deleted it (default: now). A deletion that is
+older than the last change of the trip is ignored.
+
+`200 { "trip": { ... } }` with the trip as it is afterwards (`deleted: true`, or `false` when the
+deletion was ignored). Doing it again is fine. Errors: `400 validation`, `404 notFound`.
+
+### `PUT /v1/stops/:id` and `DELETE /v1/stops/:id`
+
+The same, with `{ "stop": { ... } }`. The body of `PUT` is the stop without `id` and `deleted`,
+and has `tripId`: the trip must be the person's and **not deleted**, or the answer is
+`404 notFound`. A trip holds at most 500 stops (`409 limitReached`).
+
+### `GET /v1/sync`
+
+What changed, for a device that wants to catch up. Limit: 30 a minute per address.
+
+- Without a query: **everything that is alive**. This is the first sync of a device.
+- With `?since=<time>`: everything stored **after** that time, **deleted records included**.
+
+```json
+{ "trips": [ ... ], "stops": [ ... ], "syncedAt": "2026-12-03T10:20:00.000Z" }
+```
+
+Keep `syncedAt` and use it as the next `since`, but **go back a few seconds** (for example 10):
+a change that was still being saved when the answer was made could be missed otherwise, and
+getting a change twice does no harm. The answer is not paged; the limits above keep it small.
 
 ### `GET /health`
 

@@ -234,8 +234,21 @@ by your security team before real users depend on it.
   `POST /v1/auth/delete-account` removes the user row, and sessions and reset links go with it
   (`ON DELETE CASCADE`). Backups and logs are outside that: decide how long they keep it.
 
+### Trips and stops
+
+Tables `trips` and `stops` (migration `002_trips.sql`), each row owned by a user and removed with
+the user (`ON DELETE CASCADE`), so deleting an account deletes its trips. The rules are the
+same as the app's, written twice: in `src/trips/schemas.ts` (what the API accepts) and as
+`CHECK`s in the database (the last line of defence). Every query in `src/trips/repository.ts` is
+limited to one user's rows. The API and the reasons behind it (ids made by the app, newest change
+wins, deleted rows kept as marks) are in [API](api.md#trips-and-stops).
+
 ### Known limits
 
+- **Trips.** Deleted trips and stops are kept as marks **for ever**; a clean-up of old ones is not
+  built. Two changes made at the same moment on two devices are ordered by arrival. A trip's
+  limit of stops is checked and saved in one transaction, but two requests at the very same
+  moment could pass it together.
 - Registering tells whether an address already has an account (it answers `409 emailTaken`),
   because the app shows that to the user. The register limit makes mass checking slow.
 - The automated tests check that the answers for an unknown email and a wrong password are

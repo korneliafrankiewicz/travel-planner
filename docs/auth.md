@@ -296,8 +296,8 @@ tried against it: a wrong password, an email that is taken, and a server that is
   trips and stops (the sample trips do not come back). Theme and language stay, since they are
   not about the person. A wrong password, no connection or a limit leaves everything as it was
   and shows a message in the dialog. The stand-in service accepts any password but
-  `wrong-password`. Trips are not on the server yet, so there is nothing else to delete there;
-  **when they move to the server, deleting the account must delete them too.** What the server
+  `wrong-password`. Trips are not synced by the app yet, but the server already deletes the
+  trips and stops of a deleted account with it (a test checks this). What the server
   and its backups and logs keep, and for how long, is for your **Data Privacy Officer** to decide.
 - **Sign in with Apple and Google.** Not built. If social sign-in is added on iOS, check Apple's
   current App Store rules for Sign in with Apple.

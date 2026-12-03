@@ -21,7 +21,7 @@ together.
 
 ## Status
 
-- The app keeps trips and stops **on the device**. The back end so far only handles accounts.
+- The app keeps trips and stops **on the device**. The back end handles accounts and has a trips API that the app does not use yet.
   Places in the code that will change once trips move to the server are marked `TODO` (for example
   in `tripsStore.ts`).
 - Trips and stops start from **sample data** on the very first launch. To get it back while
@@ -34,6 +34,10 @@ together.
 - **PIN lock** (6 digits, kept in secure storage), **biometric unlock**, **Lock after** (when the app asks again) and the **Protect your trips** offer after sign up are built; see [Authentication](auth.md#the-pin-lock).
 - **Delete account** in Settings is built (it asks for the password; see
   [Authentication](auth.md)).
-- Not done yet: trips and stops on the server, walking or
+- **Trips and stops on the server:** the back end has the tables and the API (`PUT` and `DELETE`
+  of trips and stops, and `GET /v1/sync`; see [API](api.md#trips-and-stops)). **The app does not
+  use them yet**: it still keeps trips on the device only.
+- Not done yet: the app syncing with them (offline first, an upload of the trips already on the
+  device, local data kept per account), walking or
   driving routes (distances are straight lines), and the Google Maps API key that Android
   release builds need.

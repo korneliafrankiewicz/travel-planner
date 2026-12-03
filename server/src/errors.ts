@@ -6,6 +6,8 @@ export type ErrorCode =
   | 'invalidSession'
   | 'validation'
   | 'invalidResetToken'
+  // A person already has as many trips (or stops in a trip) as are allowed.
+  | 'limitReached'
   | 'rateLimited'
   | 'notFound'
   | 'payloadTooLarge'
