@@ -212,7 +212,7 @@ describe('CORS', () => {
 
     expect(response.statusCode).toBe(204);
     expect(response.headers['access-control-allow-origin']).toBe(origin);
-    expect(response.headers['access-control-allow-methods']).toBe('GET, POST, OPTIONS');
+    expect(response.headers['access-control-allow-methods']).toBe('GET, POST, PUT, DELETE, OPTIONS');
     expect(response.headers['access-control-allow-headers']).toBe('Authorization, Content-Type');
     expect(response.headers['access-control-allow-credentials']).toBeUndefined();
   });

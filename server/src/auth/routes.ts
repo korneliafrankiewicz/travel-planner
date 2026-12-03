@@ -24,7 +24,7 @@ declare module 'fastify' {
 const BEARER = /^Bearer ([A-Za-z0-9_-]{1,200})$/i;
 
 // Checks a request body, and answers with a 400 that names each field that is wrong.
-const parseBody = <Schema extends z.ZodType>(schema: Schema, body: unknown): z.output<Schema> => {
+export const parseBody = <Schema extends z.ZodType>(schema: Schema, body: unknown): z.output<Schema> => {
   const result = schema.safeParse(body);
   if (result.success) {
     return result.data;
@@ -51,12 +51,11 @@ const limits = {
   passwordResetConfirm: { max: 10, timeWindow: '1 minute' },
 };
 
-export const registerAuthRoutes = (app: FastifyInstance, service: AuthService): void => {
-  app.decorateRequest('user', null);
-  app.decorateRequest('sessionToken', null);
-
-  // Needs `Authorization: Bearer <token>` with a token that belongs to a live session.
-  const requireSession = async (request: FastifyRequest): Promise<void> => {
+// Needs `Authorization: Bearer <token>` with a token that belongs to a live session. Sets `user`
+// and `sessionToken` on the request. The routes of other modules use it too.
+export const createSessionGuard =
+  (service: AuthService) =>
+  async (request: FastifyRequest): Promise<void> => {
     const match = BEARER.exec(request.headers.authorization ?? '');
     if (match === null) {
       throw new HttpError(401, 'invalidSession', 'The session is not valid');
@@ -65,6 +64,12 @@ export const registerAuthRoutes = (app: FastifyInstance, service: AuthService): 
     request.user = await service.getSessionUser(token);
     request.sessionToken = token;
   };
+
+export const registerAuthRoutes = (app: FastifyInstance, service: AuthService): void => {
+  app.decorateRequest('user', null);
+  app.decorateRequest('sessionToken', null);
+
+  const requireSession = createSessionGuard(service);
 
   app.post('/v1/auth/register', { config: { rateLimit: limits.register } }, async (request, reply) => {
     const session = await service.register(parseBody(registerSchema, request.body));

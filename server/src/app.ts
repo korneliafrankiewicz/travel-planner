@@ -3,12 +3,14 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyInstance } from 'fastify';
 
-import { registerAuthRoutes } from './auth/routes.js';
+import { createSessionGuard, registerAuthRoutes } from './auth/routes.js';
 import { createAuthService, type AuthService } from './auth/service.js';
 import type { Config } from './config.js';
 import type { Database } from './db/database.js';
 import { HttpError, toErrorBody, type ErrorCode } from './errors.js';
 import { createConsoleMailer, type Mailer } from './mail/mailer.js';
+import { registerTripsRoutes } from './trips/routes.js';
+import { createTripsService } from './trips/service.js';
 
 const MAX_BODY_BYTES = 10 * 1024;
 // A request limit for everything; the routes that matter most have stricter ones.
@@ -71,7 +73,7 @@ export const buildApp = async ({
   await app.register(cors, {
     // Phones and simulators do not use CORS. Only the listed web origins may call the API.
     origin: config.CORS_ORIGINS.length > 0 ? config.CORS_ORIGINS : false,
-    methods: ['GET', 'POST', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
   });
   await app.register(rateLimit, { global: true, ...GLOBAL_LIMIT });
@@ -120,6 +122,7 @@ export const buildApp = async ({
     now,
   });
   registerAuthRoutes(app, auth);
+  registerTripsRoutes(app, createTripsService({ db, now }), createSessionGuard(auth));
 
   // For load balancers: is the server up, and can it reach its database?
   app.get('/health', { config: { rateLimit: false } }, async (_request, reply) => {

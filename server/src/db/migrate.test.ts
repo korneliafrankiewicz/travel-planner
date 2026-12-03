@@ -34,8 +34,8 @@ describe('migrate', () => {
   it('applies the real migrations to an empty database', async () => {
     const applied = await migrate(db);
 
-    expect(applied).toEqual(['001_accounts.sql']);
-    expect(await tables()).toEqual(['password_resets', 'schema_migrations', 'sessions', 'users']);
+    expect(applied).toEqual(['001_accounts.sql', '002_trips.sql']);
+    expect(await tables()).toEqual(['password_resets', 'schema_migrations', 'sessions', 'stops', 'trips', 'users']);
   });
 
   it('applies each file once, so starting the server again changes nothing', async () => {
