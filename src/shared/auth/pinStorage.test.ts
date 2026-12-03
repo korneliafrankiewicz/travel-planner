@@ -11,7 +11,13 @@ import {
 const store = (SecureStore as unknown as { __store: Map<string, string> }).__store;
 const isAvailable = jest.mocked(SecureStore.isAvailableAsync);
 
-const record: PinRecord = { salt: 'salt', hash: 'hash', failedAttempts: 2, lockedUntil: 1000 };
+const record: PinRecord = {
+  salt: 'salt',
+  hash: 'hash',
+  failedAttempts: 2,
+  lockedUntil: 1000,
+  biometric: false,
+};
 
 beforeEach(() => {
   store.clear();
@@ -42,14 +48,42 @@ describe('on a phone', () => {
   });
 
   it('never keeps the PIN itself, only a salt and a hash', async () => {
-    await savePinRecord({ salt: 's', hash: 'h', failedAttempts: 0, lockedUntil: 0 });
+    await savePinRecord({
+      salt: 's',
+      hash: 'h',
+      failedAttempts: 0,
+      lockedUntil: 0,
+      biometric: false,
+    });
 
     expect(Object.keys(JSON.parse(store.get('auth.pin') as string)).sort()).toEqual([
+      'biometric',
       'failedAttempts',
       'hash',
       'lockedUntil',
       'salt',
     ]);
+  });
+
+  it('keeps whether biometric unlock is on', async () => {
+    await savePinRecord({ ...record, biometric: true });
+
+    expect(await loadPinRecord()).toMatchObject({ biometric: true });
+  });
+
+  it('reads a PIN saved before biometric unlock existed, with biometric unlock off', async () => {
+    store.set(
+      'auth.pin',
+      JSON.stringify({ salt: 'salt', hash: 'hash', failedAttempts: 1, lockedUntil: 0 }),
+    );
+
+    expect(await loadPinRecord()).toEqual({
+      salt: 'salt',
+      hash: 'hash',
+      failedAttempts: 1,
+      lockedUntil: 0,
+      biometric: false,
+    });
   });
 
   it('reads nothing when no PIN was saved', async () => {
@@ -68,6 +102,7 @@ describe('on a phone', () => {
     ['JSON of another shape', JSON.stringify({ pin: '123456' })],
     ['a negative counter', JSON.stringify({ ...record, failedAttempts: -1 })],
     ['an empty hash', JSON.stringify({ ...record, hash: '' })],
+    ['a biometric flag that is not true or false', JSON.stringify({ ...record, biometric: 'yes' })],
   ])('treats %s as no PIN', async (_name, raw) => {
     store.set('auth.pin', raw);
 

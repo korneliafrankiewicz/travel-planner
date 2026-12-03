@@ -7,8 +7,10 @@ import { spacing, typography, useTheme } from '@/shared/theme';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 
 import { AuthScreen } from '../../components/AuthScreen';
+import { FormMessage } from '../../components/FormMessage';
 import { PinErrorMessage } from '../../components/PinErrorMessage';
 import { PinPad } from '../../components/PinPad';
+import { useBiometricUnlock } from './hooks/useBiometricUnlock';
 import { useUnlockPin } from './hooks/useUnlockPin';
 
 // Shown when the app opens and a PIN is set. There is no back button: the only ways on are the
@@ -18,6 +20,7 @@ const UnlockPin = () => {
   const { colors } = useTheme();
   const signOut = useSessionStore((state) => state.signOut);
   const { value, error, padDisabled, handleChange, handleComplete, clearError } = useUnlockPin();
+  const biometric = useBiometricUnlock();
   const [confirmingLogOut, setConfirmingLogOut] = useState(false);
 
   return (
@@ -36,17 +39,32 @@ const UnlockPin = () => {
         />
 
         {error !== null && <PinErrorMessage error={error} onWaitOver={clearError} />}
+        {biometric.error !== null && (
+          <FormMessage message={t(`pin.biometric.errors.${biometric.error}`)} />
+        )}
 
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel={t('pin.unlock.forgot')}
-          hitSlop={8}
-          onPress={() => setConfirmingLogOut(true)}
-          style={styles.forgot}>
-          <Text style={[styles.forgotLabel, { color: colors.accent }]}>
-            {t('pin.unlock.forgot')}
-          </Text>
-        </Pressable>
+        <View style={styles.links}>
+          {biometric.available && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('pin.biometric.useButton')}
+              hitSlop={8}
+              onPress={() => void biometric.unlock()}>
+              <Text style={[styles.linkLabel, { color: colors.accent }]}>
+                {t('pin.biometric.useButton')}
+              </Text>
+            </Pressable>
+          )}
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={t('pin.unlock.forgot')}
+            hitSlop={8}
+            onPress={() => setConfirmingLogOut(true)}>
+            <Text style={[styles.linkLabel, { color: colors.accent }]}>
+              {t('pin.unlock.forgot')}
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       <ConfirmDialog
@@ -71,12 +89,13 @@ const styles = StyleSheet.create({
   body: {
     gap: spacing.xl,
   },
-  forgot: {
-    alignSelf: 'center',
-    // Extra room above the link, on top of the gap between the parts of the screen.
+  links: {
+    alignItems: 'center',
+    gap: spacing.lg,
+    // Extra room above the links, on top of the gap between the parts of the screen.
     marginTop: spacing.xl,
   },
-  forgotLabel: {
+  linkLabel: {
     ...typography.smallSemibold,
   },
 });

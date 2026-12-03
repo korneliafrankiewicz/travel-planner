@@ -1,8 +1,8 @@
 import * as SecureStore from 'expo-secure-store';
 import { z } from 'zod';
 
-// Everything about the PIN is kept in one secure storage entry: the salt, the hash of the PIN
-// and the wrong guesses so far. The counter is here and not in the app's ordinary storage
+// Everything about the PIN is kept in one secure storage entry: the salt, the hash of the PIN,
+// the wrong guesses so far and whether biometric unlock is on. The counter is here and not in the app's ordinary storage
 // because that one is a plain file that could be edited to start the guessing again.
 //
 // On the web there is no secure storage, so the PIN is not available there (the session
@@ -15,6 +15,8 @@ export type PinRecord = {
   failedAttempts: number;
   // When the user may try again, in milliseconds since 1970. 0 means now.
   lockedUntil: number;
+  // Whether Face ID or a fingerprint may open the lock as well as the PIN.
+  biometric: boolean;
 };
 
 const pinRecordSchema = z.object({
@@ -22,6 +24,8 @@ const pinRecordSchema = z.object({
   hash: z.string().min(1),
   failedAttempts: z.number().int().min(0),
   lockedUntil: z.number().min(0),
+  // A PIN saved before biometric unlock existed has no such field, and it is off.
+  biometric: z.boolean().default(false),
 });
 
 const warn = (message: string, error: unknown) => {

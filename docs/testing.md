@@ -33,6 +33,9 @@ Run one file or folder with `npx jest <path>`, and one test with `-t "part of th
 - **`expo-secure-store`** is an in-memory store. Tests can read it with
   `(require('expo-secure-store') as { __store: Map<string, string> }).__store`.
 - **`expo-crypto`** uses Node's own crypto, so a hash is a real SHA-256 and salts really differ.
+- **`expo-local-authentication`** is a device that has biometrics set up, where every try passes.
+  A test changes that with `jest.mocked(LocalAuthentication.authenticateAsync).mockResolvedValue(...)`
+  and **must put it back in `beforeEach`**: `restoreAllMocks` does not reset these.
 - **`react-native-maps`** is replaced by a simple stand-in, because the real map is a native
   view. In tests:
   - the map is a view with `testID="map-view"` and its `accessibilityLabel`;

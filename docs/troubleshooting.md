@@ -57,6 +57,27 @@ language.
 - On iOS, after deleting and installing the app again, you may still be logged in: the Keychain
   survives an uninstall.
 
+## Biometric unlock does nothing, or the PIN lock needs the PIN again
+
+See [Biometric unlock](auth.md#biometric-unlock) for how it works. When turning it on fails, a
+dialog gives a **reason**; use it:
+
+- **`missing_usage_description`:** the app was built without the Face ID permission text. iOS then
+  shows **no** system dialog and the library only answers with this code. The text comes from the
+  `expo-local-authentication` plugin in `app.json`, and a **reload does not apply it**. Stop Expo and
+  rebuild: `npx expo run:ios`.
+- **"Biometrics are not set up":** nothing is enrolled on the device. On the iOS simulator choose
+  **Features > Face ID > Enrolled**. The app asks the device again at every tap, so there is no
+  need to restart it.
+- **"Biometrics are not available":** the device has no Face ID or fingerprint sensor.
+- **"Turn on the PIN lock first":** biometric unlock needs a PIN to fall back to.
+- **"Not recognized":** on the simulator choose **Features > Face ID > Matching Face** while the
+  dialog is open (**Non-matching Face** gives this answer on purpose).
+- **"Biometrics are locked":** too many failed tries. Unlock the device once with its passcode.
+
+On the Unlock screen the same reasons show as a message under the keypad. Leaving the system dialog
+is never reported: it is the person's choice, and the PIN keypad is still there.
+
 ## The app cannot reach the server
 
 "Could not reach the server" on a log in screen, with `EXPO_PUBLIC_API_URL` set. Check in order:

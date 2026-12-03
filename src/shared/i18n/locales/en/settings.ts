@@ -23,22 +23,55 @@ export const settings = {
     },
   },
   security: {
+    pinLock: {
+      title: 'PIN lock',
+    },
     biometric: {
       title: 'Biometric unlock',
     },
-    setPin: {
-      title: 'Set PIN',
-      hint: 'Off',
-      unavailable: 'Not available on this device',
-    },
     changePin: {
       title: 'Change PIN',
-    },
-    removePin: {
-      title: 'Remove PIN',
+      needsPin: 'Turn on the PIN lock first',
     },
     lockAfter: {
       title: 'Lock after',
+    },
+    // Shown when a switch cannot do what it was asked to, and says why.
+    dialog: {
+      close: 'OK',
+      pinUnavailable: {
+        title: 'PIN lock is not available',
+        message: 'This device cannot keep a PIN safely, so the lock cannot be turned on here.',
+      },
+      biometricNeedsPin: {
+        title: 'Turn on the PIN lock first',
+        message:
+          'Biometric unlock works together with your PIN. The PIN is what you use when Face ID or your fingerprint does not work.',
+      },
+      biometricNoHardware: {
+        title: 'Biometrics are not available',
+        message: 'This device has no Face ID or fingerprint sensor, so biometric unlock cannot be used.',
+      },
+      biometricNotEnrolled: {
+        title: 'Biometrics are not set up',
+        message:
+          'Set up Face ID or a fingerprint in your device settings, then come back and turn this on.',
+      },
+      biometricNotRecognized: {
+        title: 'Not recognized',
+        message:
+          'Face ID or your fingerprint was not recognized, so biometric unlock was not turned on. Try again.',
+      },
+      biometricLockedOut: {
+        title: 'Biometrics are locked',
+        message:
+          'There were too many failed tries. Unlock the device once with its passcode, then try again.',
+      },
+      biometricFailed: {
+        title: 'Biometrics could not be used',
+        message:
+          'The device did not accept the request, so biometric unlock was not turned on. Try again. Reason: {{code}}',
+      },
     },
   },
   account: {

@@ -74,6 +74,14 @@ jest.mock('expo-crypto', () => {
   };
 });
 
+// Face ID and fingerprints are a native module. In tests a device has biometrics set up and
+// every try passes. A test changes that with `jest.mocked(...).mockResolvedValue(...)`.
+jest.mock('expo-local-authentication', () => ({
+  hasHardwareAsync: jest.fn(async () => true),
+  isEnrolledAsync: jest.fn(async () => true),
+  authenticateAsync: jest.fn(async () => ({ success: true })),
+}));
+
 // Tests never use a real auth service, or the stand-in: the module that picks one is replaced by
 // methods that fail loudly. A test that needs the service mocks it itself (see authTestUtils).
 jest.mock('@/shared/auth/authService', () => {
