@@ -20,6 +20,15 @@ export const useSetPinFlow = (mode: PinFlowMode) => {
   const [firstEntry, setFirstEntry] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // Back to where the screen was opened from. If there is nowhere to go back to, home.
+  const close = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  };
+
   const startOver = (nextError: Parameters<typeof setError>[0]) => {
     setError(nextError);
     setFirstEntry('');
@@ -42,7 +51,7 @@ export const useSetPinFlow = (mode: PinFlowMode) => {
       }
       if (mode === 'remove') {
         await removePin();
-        router.back();
+        close();
         return;
       }
       setStep('new');
@@ -65,7 +74,7 @@ export const useSetPinFlow = (mode: PinFlowMode) => {
     const saved = await setPin(pin);
     setSaving(false);
     if (saved) {
-      router.back();
+      close();
     } else {
       startOver({ type: 'saveFailed' });
     }

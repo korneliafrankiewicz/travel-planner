@@ -28,7 +28,7 @@ describe('MessageDialog', () => {
 
     expect(screen.getByRole('header', { name: 'Biometrics are not set up' })).toBeVisible();
     expect(screen.getByText('Set up Face ID in your device settings.')).toBeVisible();
-    expect(screen.getAllByRole('button', { name: 'OK' }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'OK' })).toBeVisible();
   });
 
   it('shows nothing when it is not visible', async () => {
@@ -41,8 +41,7 @@ describe('MessageDialog', () => {
     const user = userEvent.setup();
     await renderDialog();
 
-    // The last "OK" is the button in the dialog; the first is the area around it.
-    await user.press(screen.getAllByRole('button', { name: 'OK' }).at(-1)!);
+    await user.press(screen.getByRole('button', { name: 'OK' }));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -51,7 +50,11 @@ describe('MessageDialog', () => {
     const user = userEvent.setup();
     await renderDialog();
 
-    await user.press(screen.getAllByRole('button', { name: 'OK' })[0]!);
+    // The area around the dialog is hidden from screen readers while the dialog is open (the
+    // dialog is modal), so it is looked up with `hidden`. It is the first of the two.
+    const [area, button] = screen.getAllByRole('button', { name: 'OK', hidden: true });
+    expect(area).not.toBe(button);
+    await user.press(area!);
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });

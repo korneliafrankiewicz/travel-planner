@@ -35,6 +35,15 @@ export const settings = {
     },
     lockAfter: {
       title: 'Lock after',
+      needsPin: 'Turn on the PIN lock first',
+      close: 'Close',
+      options: {
+        immediately: 'Immediately',
+        fiveMinutes: '5 minutes',
+        tenMinutes: '10 minutes',
+        fifteenMinutes: '15 minutes',
+        appStart: 'Only when the app starts',
+      },
     },
     // Shown when a switch cannot do what it was asked to, and says why.
     dialog: {

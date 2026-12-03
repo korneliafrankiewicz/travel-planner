@@ -70,6 +70,9 @@ export const useSessionStore = create<SessionState>()(
       signUp: async (input) => {
         const { token, user } = await authService.signUp(input);
         await saveToken(token);
+        // Someone new is offered a PIN before they see the app. It is set before the status
+        // changes, so the app never shows a screen first. Logging in does not offer one.
+        usePinStore.getState().offerPin();
         set({ status: 'signedIn', user });
       },
 

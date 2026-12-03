@@ -155,6 +155,15 @@ mock it (see `authTestUtils`).
 - **Settle every pending request inside `act`** (`await act(async () => request.resolve())`).
   A promise that is resolved at the end of a test, without waiting for the screen to settle,
   causes a warning that a state update was not wrapped in `act(...)`.
+- **`renderHook` and `unmount` are async too:** `await renderHook(...)` and `await unmount()`.
+- **The area around a dialog or sheet is hidden from role queries.** While a view with
+  `accessibilityViewIsModal` is open (`ConfirmDialog`, `MessageDialog`, `OptionSheet`), its
+  siblings, such as the scrim that closes it, are treated as hidden. Look them up with
+  `{ hidden: true }`, and check that you got the element you meant: a query that quietly found the
+  dialog's own button once made a "tap next to the dialog" test pass without testing anything.
+- **Screens that tick** (a countdown) need the clock moved one second at a time inside `act`, as it
+  moves for real. One big `advanceTimersByTime` runs the first tick only, because the next one is
+  scheduled after React renders.
 - **Press the keyboard's submit key** with `user.type(field, 'text', { submitEditing: true })`;
   `{enter}` is not understood.
 - **Fix "today".** Screens compare dates with today, so tests pin it:

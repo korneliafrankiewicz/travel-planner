@@ -9,7 +9,8 @@ without a server.
 
 ```
 Launch → splash → "Checking your session…" spinner
-            ├─ logged in   → the app (Trips, Settings, ...)
+            ├─ logged in   → (PIN set: the lock, see "The PIN lock") → the app (Trips, Settings, ...)
+            ├─ signed up   → "Protect your trips" (set a PIN, or Not now) → the app
             └─ logged out  → Welcome → Log in ↔ Create account
                                           └─ Forgot password → "Check your email"
                                                   └─ (link in the email) → Choose a new password
@@ -22,7 +23,8 @@ Launch → splash → "Checking your session…" spinner
 | Create account | `/sign-up` | Name, email, password (with a strength meter), confirmation, terms |
 | Forgot password | `/forgot-password` | Email, then a "Check your email" confirmation |
 | Choose a new password | `/reset-password?token=...` | Opened by the link in the reset email: new password, confirmation |
-| Unlock | `/unlock` | Shown at app start when a PIN is set and someone is logged in: the 6-digit PIN |
+| Protect your trips | `/protect` | Shown once, right after **sign up**: **Set a PIN** or **Not now** |
+| Unlock | (not a route: a full-screen modal, `LockModal`) | Shown while the app is locked: the 6-digit PIN |
 | Set, change or remove the PIN | `/set-pin?mode=change` (or `remove`; none means set) | Opened from **Settings > Security** |
 
 Every button that sends a request shows a **spinner**, ignores more taps and locks the fields
@@ -98,6 +100,7 @@ user logs in with email and password first, then turns on **Settings > Security 
 | **PIN lock** (switch) | On means a PIN is set. Turning it on opens the Set PIN screen; turning it off opens the Remove PIN screen, which asks for the current PIN. The switch only shows the state, so it moves when the flow is finished and not when it is tapped |
 | **Change PIN** (row) | Asks for the current PIN, then a new one twice. Disabled, with the reason, while the lock is off |
 | **Biometric unlock** (switch) | See [Biometric unlock](#biometric-unlock) |
+| **Lock after** (row) | Opens a bottom sheet: **Immediately**, **5 minutes**, **10 minutes** (the default), **15 minutes** or **Only when the app starts**. Disabled, with the reason, while the lock is off. See [When it locks](#when-it-locks) |
 
 When a switch cannot do what it was asked to, it does not stay greyed out: a dialog
 (`MessageDialog`) says why.
@@ -109,13 +112,42 @@ When a switch cannot do what it was asked to, it does not stay greyed out: a dia
 | Where the PIN is kept | `src/shared/auth/pinStorage.ts` |
 | The state of the PIN and the lock | `src/shared/auth/pinStore.ts` (`usePinStore`) |
 | The keypad | `src/modules/auth/components/PinPad.tsx` |
-| The screens | `src/modules/auth/screens/UnlockPin`, `.../SetPin` |
+| When it locks again | `src/shared/auth/pinLockAfter.ts`, `src/shared/auth/useAutoLock.ts` |
+| The lock on screen | `src/modules/auth/components/LockModal.tsx` |
+| The screens | `src/modules/auth/screens/UnlockPin`, `.../SetPin`, `.../ProtectTrips` |
 
-- **When it locks.** Only on a **cold start**: when the app opens and a PIN is saved, `locked` is
-  true until the right PIN is entered. There is no locking after the app was in the background.
-  The root layout has a third `Stack.Protected` guard: the app is for `signedIn && !locked`, the
-  Unlock screen for `signedIn && locked`. The app waits for the PIN to be looked for before it
-  shows any screen, so the app never flashes before the lock.
+### When it locks
+
+- **On a cold start**, always: when the app opens and a PIN is saved, `locked` is true until the
+  right PIN is entered. The app waits for the PIN to be looked for before it shows any screen, so it
+  never flashes before the lock.
+- **When it comes back**, if it was away for longer than **Lock after** says (`useAutoLock`, called
+  by the root layout). The clock starts when the app goes to the **background**, not when it is
+  merely `inactive`: the system's own dialogs (the Face ID prompt) make the app inactive, and they
+  must not lock the app they are helping to unlock. **Immediately** locks on every return;
+  **Only when the app starts** never locks on return. The time away is kept in memory only: if the
+  system ends the app while it is away, the next start is a cold start, which always asks.
+- **The setting** is kept in the same secure storage entry as the PIN (`lockAfter`), because a
+  setting that makes the lock weaker should not sit in a file that can be edited. A PIN saved
+  before this existed, or a value that is not one of the options, gets the default of 10 minutes
+  (the PIN itself stays valid). Changing the PIN keeps the setting; removing the PIN removes it.
+- **Clock set back.** If the device's clock went back while the app was away, the time cannot be
+  trusted, so the app locks (unless the choice is **Only when the app starts**).
+- **The lock is a modal, not a route.** `LockModal` is a full-screen `Modal` over the app. The app
+  underneath is left as it was (screen, scroll position, a form half filled in), so after unlocking
+  the person is where they left off, and a native modal that was open cannot show through, because
+  the lock is presented above it. Only the right PIN, a biometric pass or logging out closes it; the
+  Android back button does nothing.
+
+### The offer after sign up
+
+Right after **sign up** (and only then, not after logging in) the **Protect your trips** screen is
+shown, before the app: a shield, a title, **Set a PIN** (opens the Set PIN screen) and **Not now**.
+`signUp` calls `offerPin()` before the status changes, so no other screen comes first. The root
+layout has a group for `/protect` before the app's, so the router goes there first; when the offer
+is over (`pinOffered` false) the app follows. The offer ends when the person taps **Not now** or when
+a PIN exists. It is **not saved**: it is made once, and the PIN can still be turned on in Settings.
+It is never made where a PIN cannot be kept (the web) or when there already is a PIN.
 - **What is stored.** A random salt and the SHA-256 of salt and PIN, never the PIN. They are in
   secure storage, with `WHEN_UNLOCKED_THIS_DEVICE_ONLY`. The counter of wrong guesses is in the
   same entry and **not** in AsyncStorage, because that is a plain file that could be edited to
@@ -135,8 +167,6 @@ When a switch cannot do what it was asked to, it does not stay greyed out: a dia
   moment it is checked, the user is logged out rather than let in.
 - **Web.** There is no secure storage, so the PIN is **not available**: tapping the PIN lock
   switch opens a dialog that says so.
-- **Not built yet:** locking after the app was in the background (the "Lock after" row is a
-  placeholder), and offering a PIN right after the first log in.
 
 ### Biometric unlock
 

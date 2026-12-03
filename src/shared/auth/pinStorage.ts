@@ -1,6 +1,8 @@
 import * as SecureStore from 'expo-secure-store';
 import { z } from 'zod';
 
+import { DEFAULT_LOCK_AFTER, LOCK_AFTER_VALUES, type LockAfter } from './pinLockAfter';
+
 // Everything about the PIN is kept in one secure storage entry: the salt, the hash of the PIN,
 // the wrong guesses so far and whether biometric unlock is on. The counter is here and not in the app's ordinary storage
 // because that one is a plain file that could be edited to start the guessing again.
@@ -17,6 +19,8 @@ export type PinRecord = {
   lockedUntil: number;
   // Whether Face ID or a fingerprint may open the lock as well as the PIN.
   biometric: boolean;
+  // How long the app may be out of sight before it asks for the PIN again.
+  lockAfter: LockAfter;
 };
 
 const pinRecordSchema = z.object({
@@ -26,6 +30,9 @@ const pinRecordSchema = z.object({
   lockedUntil: z.number().min(0),
   // A PIN saved before biometric unlock existed has no such field, and it is off.
   biometric: z.boolean().default(false),
+  // A PIN saved before this existed has none, so it gets the default. So does a value that is not
+  // one of the options: an unknown setting must not make the whole PIN unreadable.
+  lockAfter: z.enum(LOCK_AFTER_VALUES).catch(DEFAULT_LOCK_AFTER),
 });
 
 const warn = (message: string, error: unknown) => {

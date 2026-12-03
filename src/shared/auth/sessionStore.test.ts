@@ -308,6 +308,69 @@ describe('the PIN', () => {
     expect(secureStore.has('auth.pin')).toBe(true);
   });
 
+  describe('the offer of a PIN', () => {
+    beforeEach(async () => {
+      await usePinStore.getState().restore();
+    });
+
+    it('is made when someone signs up', async () => {
+      service.signUp.mockResolvedValue({ token: 'token-1', user: anna });
+
+      await state().signUp({
+        name: 'Anna Nowak',
+        email: 'anna@example.com',
+        password: 'secret123',
+      });
+
+      expect(usePinStore.getState().pinOffered).toBe(true);
+    });
+
+    it('is made before the app is shown, so no screen comes first', async () => {
+      service.signUp.mockResolvedValue({ token: 'token-1', user: anna });
+      const seen: boolean[] = [];
+      const unsubscribe = useSessionStore.subscribe((session) => {
+        if (session.status === 'signedIn') {
+          seen.push(usePinStore.getState().pinOffered);
+        }
+      });
+
+      await state().signUp({
+        name: 'Anna Nowak',
+        email: 'anna@example.com',
+        password: 'secret123',
+      });
+      unsubscribe();
+
+      expect(seen).toEqual([true]);
+    });
+
+    it('is not made when someone logs in', async () => {
+      service.signIn.mockResolvedValue({ token: 'token-1', user: anna });
+
+      await state().signIn({ email: 'anna@example.com', password: 'secret123' });
+
+      expect(usePinStore.getState().pinOffered).toBe(false);
+    });
+
+    it('is not made when signing up fails', async () => {
+      service.signUp.mockRejectedValue(new AuthError('emailTaken'));
+
+      await expect(
+        state().signUp({ name: 'Anna', email: 'anna@example.com', password: 'secret123' }),
+      ).rejects.toBeInstanceOf(AuthError);
+
+      expect(usePinStore.getState().pinOffered).toBe(false);
+    });
+
+    it('ends when the user signs out', async () => {
+      usePinStore.getState().offerPin();
+
+      await state().signOut();
+
+      expect(usePinStore.getState().pinOffered).toBe(false);
+    });
+  });
+
   it('is not touched by logging in', async () => {
     service.signIn.mockResolvedValue({ token: 'token-1', user: anna });
 

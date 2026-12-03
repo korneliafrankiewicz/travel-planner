@@ -245,6 +245,20 @@ describe('removing the PIN', () => {
   });
 });
 
+it('goes home when it was the only screen, so closing never fails', async () => {
+  const user = userEvent.setup();
+  router.canGoBack.mockReturnValue(false);
+  await usePinStore.getState().restore();
+  await renderWithProviders(<SetPin />);
+
+  await enter(user, NEW);
+  await heading('Confirm your PIN');
+  await enter(user, NEW);
+
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
+  expect(router.back).not.toHaveBeenCalled();
+});
+
 it('treats a mode it does not know as setting a PIN', async () => {
   setParams({ mode: 'delete-everything' });
   await usePinStore.getState().restore();

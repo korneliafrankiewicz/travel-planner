@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getBiometricStatus } from '@/shared/auth/biometrics';
+import type { LockAfter } from '@/shared/auth/pinLockAfter';
 import { usePinStatus, usePinStore } from '@/shared/auth/pinStore';
 
 // A reason why a switch could not do what it was asked to. The screen shows it in a dialog.
@@ -31,6 +32,9 @@ export const useSecuritySettings = () => {
   const biometricEnabled = usePinStore((state) => state.biometricEnabled);
   const enableBiometric = usePinStore((state) => state.enableBiometric);
   const disableBiometric = usePinStore((state) => state.disableBiometric);
+  const lockAfter = usePinStore((state) => state.lockAfter);
+  const setLockAfter = usePinStore((state) => state.setLockAfter);
+  const [lockAfterOpen, setLockAfterOpen] = useState(false);
   const [dialog, setDialog] = useState<SecurityDialog | null>(null);
   // The system dialog takes a moment to appear, so a second tap must not start a second one.
   const busy = useRef(false);
@@ -94,9 +98,18 @@ export const useSecuritySettings = () => {
     }
   };
 
+  const chooseLockAfter = (value: LockAfter) => {
+    void setLockAfter(value);
+  };
+
   return {
     pinOn,
     biometricEnabled,
+    lockAfter,
+    lockAfterOpen,
+    openLockAfter: () => setLockAfterOpen(true),
+    closeLockAfter: () => setLockAfterOpen(false),
+    chooseLockAfter,
     togglePin,
     changePin,
     toggleBiometric,
