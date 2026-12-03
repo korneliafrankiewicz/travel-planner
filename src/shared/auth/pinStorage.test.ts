@@ -17,6 +17,7 @@ const record: PinRecord = {
   failedAttempts: 2,
   lockedUntil: 1000,
   biometric: false,
+  lockAfter: 'tenMinutes',
 };
 
 beforeEach(() => {
@@ -54,12 +55,14 @@ describe('on a phone', () => {
       failedAttempts: 0,
       lockedUntil: 0,
       biometric: false,
+      lockAfter: 'tenMinutes',
     });
 
     expect(Object.keys(JSON.parse(store.get('auth.pin') as string)).sort()).toEqual([
       'biometric',
       'failedAttempts',
       'hash',
+      'lockAfter',
       'lockedUntil',
       'salt',
     ]);
@@ -83,7 +86,29 @@ describe('on a phone', () => {
       failedAttempts: 1,
       lockedUntil: 0,
       biometric: false,
+      lockAfter: 'tenMinutes',
     });
+  });
+
+  it('keeps how long the app may be away before it locks', async () => {
+    await savePinRecord({ ...record, lockAfter: 'appStart' });
+
+    expect(await loadPinRecord()).toMatchObject({ lockAfter: 'appStart' });
+  });
+
+  it('gives a PIN that was saved before "lock after" existed the default of 10 minutes', async () => {
+    store.set(
+      'auth.pin',
+      JSON.stringify({ salt: 'salt', hash: 'hash', failedAttempts: 0, lockedUntil: 0, biometric: true }),
+    );
+
+    expect(await loadPinRecord()).toMatchObject({ biometric: true, lockAfter: 'tenMinutes' });
+  });
+
+  it('keeps the PIN, with the default, when "lock after" holds a value that is not an option', async () => {
+    store.set('auth.pin', JSON.stringify({ ...record, lockAfter: 'oneMinute' }));
+
+    expect(await loadPinRecord()).toMatchObject({ hash: 'hash', lockAfter: 'tenMinutes' });
   });
 
   it('reads nothing when no PIN was saved', async () => {

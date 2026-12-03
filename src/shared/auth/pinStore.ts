@@ -8,6 +8,7 @@ import {
   type BiometricPrompt,
 } from './biometrics';
 import { generateSalt, hashesMatch, hashPin, isValidPin } from './pinCrypto';
+import { DEFAULT_LOCK_AFTER, shouldLock, type LockAfter } from './pinLockAfter';
 import { lockoutSeconds, MAX_ATTEMPTS } from './pinLockout';
 import {
   clearPinRecord,
@@ -61,6 +62,11 @@ type PinState = {
   supported: boolean;
   // Whether Face ID or a fingerprint may open the lock as well as the PIN.
   biometricEnabled: boolean;
+  // How long the app may be out of sight before it asks for the PIN again.
+  lockAfter: LockAfter;
+  // True right after sign up, until the person has set a PIN or chosen "Not now": the app then
+  // shows the "Protect your trips" screen. It is not saved, so it is offered once.
+  pinOffered: boolean;
   // Looks for a saved PIN when the app starts. Call it once. A saved PIN locks the app.
   restore: () => Promise<void>;
   // Saves a new PIN (and replaces an older one). Resolves to false when it could not be saved.
@@ -76,6 +82,14 @@ type PinState = {
   enableBiometric: (prompt: BiometricPrompt) => Promise<BiometricResult>;
   // Resolves to false when the setting could not be saved.
   disableBiometric: () => Promise<boolean>;
+  // Resolves to false when the setting could not be saved.
+  setLockAfter: (lockAfter: LockAfter) => Promise<boolean>;
+  // The app was out of sight for `awayMs` milliseconds and is back: locks it if that was too long.
+  lockIfAwayTooLong: (awayMs: number) => void;
+  // Offers a PIN to someone who has just signed up. Does nothing where a PIN cannot be kept or
+  // when there already is one.
+  offerPin: () => void;
+  dismissPinOffer: () => void;
 };
 
 const initial = {
@@ -85,6 +99,8 @@ const initial = {
   lockedUntil: 0,
   supported: false,
   biometricEnabled: false,
+  lockAfter: DEFAULT_LOCK_AFTER,
+  pinOffered: false,
 };
 
 export const usePinStore = create<PinState>()((set, get) => ({
@@ -103,6 +119,8 @@ export const usePinStore = create<PinState>()((set, get) => ({
             lockedUntil: record.lockedUntil,
             supported,
             biometricEnabled: record.biometric,
+            lockAfter: record.lockAfter,
+            pinOffered: false,
           },
     );
   },
@@ -112,14 +130,17 @@ export const usePinStore = create<PinState>()((set, get) => ({
       return false;
     }
     const salt = generateSalt();
-    // Changing the PIN keeps biometric unlock as it was.
-    const biometric = (await loadPinRecord())?.biometric ?? false;
+    // Changing the PIN keeps biometric unlock and "lock after" as they were.
+    const existing = await loadPinRecord();
+    const biometric = existing?.biometric ?? false;
+    const lockAfter = existing?.lockAfter ?? DEFAULT_LOCK_AFTER;
     const record: PinRecord = {
       salt,
       hash: await hashPin(pin, salt),
       failedAttempts: 0,
       lockedUntil: 0,
       biometric,
+      lockAfter,
     };
     if (!(await savePinRecord(record))) {
       return false;
@@ -130,6 +151,7 @@ export const usePinStore = create<PinState>()((set, get) => ({
       failedAttempts: 0,
       lockedUntil: 0,
       biometricEnabled: biometric,
+      lockAfter,
     });
     return true;
   },
@@ -207,6 +229,34 @@ export const usePinStore = create<PinState>()((set, get) => ({
     set({ biometricEnabled: false });
     return true;
   },
+
+  setLockAfter: async (lockAfter) => {
+    const record = await loadPinRecord();
+    if (record === null) {
+      return false;
+    }
+    if (!(await savePinRecord({ ...record, lockAfter }))) {
+      return false;
+    }
+    set({ lockAfter });
+    return true;
+  },
+
+  lockIfAwayTooLong: (awayMs) => {
+    const { status, locked, lockAfter } = get();
+    if (status === 'set' && !locked && shouldLock(lockAfter, awayMs)) {
+      set({ locked: true });
+    }
+  },
+
+  offerPin: () => {
+    const { supported, status } = get();
+    if (supported && status === 'none') {
+      set({ pinOffered: true });
+    }
+  },
+
+  dismissPinOffer: () => set({ pinOffered: false }),
 }));
 
 export const usePinStatus = (): PinStatus => usePinStore((state) => state.status);

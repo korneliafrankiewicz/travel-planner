@@ -51,6 +51,12 @@ export const auth: Translations<typeof en> = {
     linkNotWorking: 'Link nie działa?',
     newOne: 'Poproś o nowy',
   },
+  protect: {
+    title: 'Chroń swoje podróże',
+    subtitle: 'Ustaw 6-cyfrowy PIN, którym odblokujesz aplikację po jej otwarciu.',
+    setPin: 'Ustaw PIN',
+    notNow: 'Nie teraz',
+  },
   pin: {
     set: {
       title: 'Ustaw PIN',

@@ -37,6 +37,15 @@ export const settings: Translations<typeof en> = {
     },
     lockAfter: {
       title: 'Blokuj po',
+      needsPin: 'Najpierw włącz blokadę PIN-em',
+      close: 'Zamknij',
+      options: {
+        immediately: 'Natychmiast',
+        fiveMinutes: '5 minut',
+        tenMinutes: '10 minut',
+        fifteenMinutes: '15 minut',
+        appStart: 'Tylko po uruchomieniu aplikacji',
+      },
     },
     dialog: {
       close: 'OK',

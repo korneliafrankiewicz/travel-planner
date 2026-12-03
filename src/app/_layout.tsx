@@ -9,12 +9,14 @@ import {
 } from '@/modules/settings/screens/Settings/store/settingsStore';
 import { useStopsHydrated } from '@/modules/trips/screens/TripList/store/stopsStore';
 import { useTripsHydrated } from '@/modules/trips/screens/TripList/store/tripsStore';
-import { useIsLocked, usePinStatus, usePinStore } from '@/shared/auth/pinStore';
+import { LockModal } from '@/modules/auth/components/LockModal';
+import { usePinStatus, usePinStore } from '@/shared/auth/pinStore';
 import {
   useSessionHydrated,
   useSessionStatus,
   useSessionStore,
 } from '@/shared/auth/sessionStore';
+import { useAutoLock } from '@/shared/auth/useAutoLock';
 import '@/shared/i18n';
 import { navigationFonts, ThemeProvider, useTheme } from '@/shared/theme';
 import { LoadingScreen } from '@/shared/ui/LoadingScreen';
@@ -27,7 +29,11 @@ SplashScreen.preventAutoHideAsync();
 const NavigationShell = () => {
   const { colors, scheme } = useTheme();
   const status = useSessionStatus();
-  const locked = useIsLocked();
+  // True right after sign up, until the person has set a PIN or chosen "Not now".
+  const pinOffered = usePinStore((state) => state.pinOffered);
+
+  // Lock the app when it comes back after longer than the person chose in Settings.
+  useAutoLock();
 
   const navigationTheme = useMemo<Theme>(
     () => ({
@@ -48,11 +54,18 @@ const NavigationShell = () => {
   return (
     <NavigationThemeProvider value={navigationTheme}>
       <Stack screenOptions={{ headerShown: false }}>
-        {/* The app is only reachable when logged in and, if a PIN is set, unlocked; the router
-            sends everyone else to the first screen below that is available to them. When the
-            session or the lock changes (log in, log out, unlock) the router moves the user by
-            itself. */}
-        <Stack.Protected guard={status === 'signedIn' && !locked}>
+        {/* The app is only reachable when logged in; the router sends everyone else to the first
+            screen below that is available to them. When the session changes (log in, log out) the
+            router moves the user by itself. The lock is not a screen here: see `LockModal`.
+
+            Right after sign up the "Protect your trips" screen comes first, and the app follows
+            when it has been dealt with. Its group is before the app's, so it is the first one
+            available. */}
+        <Stack.Protected guard={status === 'signedIn' && pinOffered}>
+          <Stack.Screen name="protect" />
+        </Stack.Protected>
+
+        <Stack.Protected guard={status === 'signedIn' && !pinOffered}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="new-trip" options={{ presentation: 'modal' }} />
@@ -60,11 +73,12 @@ const NavigationShell = () => {
           <Stack.Screen name="trip/[id]/edit" options={{ presentation: 'modal' }} />
           <Stack.Screen name="trip/[id]/stops/new" options={{ presentation: 'modal' }} />
           <Stack.Screen name="trip/[id]/stops/[stopId]" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="set-pin" options={{ presentation: 'modal' }} />
         </Stack.Protected>
 
-        <Stack.Protected guard={status === 'signedIn' && locked}>
-          <Stack.Screen name="unlock" />
+        {/* Reachable from Settings and from the "Protect your trips" screen, so it is in a group
+            of its own, after the app's. */}
+        <Stack.Protected guard={status === 'signedIn'}>
+          <Stack.Screen name="set-pin" options={{ presentation: 'modal' }} />
         </Stack.Protected>
 
         <Stack.Protected guard={status === 'signedOut'}>
@@ -75,6 +89,8 @@ const NavigationShell = () => {
           <Stack.Screen name="reset-password" />
         </Stack.Protected>
       </Stack>
+
+      <LockModal />
     </NavigationThemeProvider>
   );
 };

@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
+import { LOCK_AFTER_VALUES } from '@/shared/auth/pinLockAfter';
 import { MessageDialog } from '@/shared/ui/MessageDialog';
+import { OptionSheet } from '@/shared/ui/OptionSheet';
 
 import { useSecuritySettings, type SecurityDialog } from '../hooks/useSecuritySettings';
 import { SettingsRow } from './SettingsRow';
@@ -13,6 +15,11 @@ export const SecuritySection = () => {
   const {
     pinOn,
     biometricEnabled,
+    lockAfter,
+    lockAfterOpen,
+    openLockAfter,
+    closeLockAfter,
+    chooseLockAfter,
     togglePin,
     changePin,
     toggleBiometric,
@@ -82,9 +89,30 @@ export const SecuritySection = () => {
           checked={biometricEnabled}
           onPress={() => void toggleBiometric()}
         />
-        {/* A placeholder until that feature exists. */}
-        <SettingsRow title={t('security.lockAfter.title')} hint={t('comingSoon')} disabled />
+        <SettingsRow
+          title={t('security.lockAfter.title')}
+          hint={
+            pinOn
+              ? t(`security.lockAfter.options.${lockAfter}`)
+              : t('security.lockAfter.needsPin')
+          }
+          disabled={!pinOn}
+          onPress={openLockAfter}
+        />
       </SettingsSection>
+
+      <OptionSheet
+        visible={lockAfterOpen}
+        title={t('security.lockAfter.title')}
+        options={LOCK_AFTER_VALUES.map((value) => ({
+          value,
+          label: t(`security.lockAfter.options.${value}`),
+        }))}
+        value={lockAfter}
+        closeLabel={t('security.lockAfter.close')}
+        onSelect={chooseLockAfter}
+        onClose={closeLockAfter}
+      />
 
       <MessageDialog
         visible={dialog !== null}

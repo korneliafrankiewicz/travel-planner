@@ -61,14 +61,15 @@ Every file in `src/app/` is a screen, and each one is a one-line re-export:
 | `trip/[id]/stops/new` | `NewStop` (accepts a `date` parameter) | Modal | logged in |
 | `trip/[id]/stops/[stopId]` | `EditStop` | Modal | logged in |
 | `set-pin` | `SetPin` (accepts a `mode` parameter) | Modal | logged in |
-| `unlock` | `UnlockPin` | Full screen | logged in, locked by a PIN |
+| `protect` | `ProtectTrips` | Full screen, once, right after sign up | logged in, just signed up |
 
 The root layout (`src/app/_layout.tsx`) keeps the splash screen visible until every saved
 store has been read, so the app never flashes the wrong theme, language or data. It then shows a
 spinner while the saved session is checked, and it only lets a logged-in user reach the app
-screens and a logged-out user reach the auth screens (`Stack.Protected`). When a PIN is set, a
-logged-in user sees the Unlock screen (`/unlock`) until the right PIN is entered at app start. See
-[Authentication](auth.md).
+screens and a logged-out user reach the auth screens (`Stack.Protected`). Right after sign up the
+"Protect your trips" screen (`/protect`) comes first. When a PIN is set, the app is covered by a
+full-screen lock (`LockModal`, not a route) at start and whenever it comes back after longer than the
+person chose. See [Authentication](auth.md).
 
 ## Data
 

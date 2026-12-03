@@ -47,6 +47,12 @@ export const auth = {
     linkNotWorking: 'Link not working?',
     newOne: 'Request a new one',
   },
+  protect: {
+    title: 'Protect your trips',
+    subtitle: 'Set a 6-digit PIN to unlock the app when you open it.',
+    setPin: 'Set a PIN',
+    notNow: 'Not now',
+  },
   pin: {
     set: {
       title: 'Set a PIN',
