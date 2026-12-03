@@ -1,4 +1,6 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
+import * as LocalAuthentication from 'expo-local-authentication';
+import * as SecureStore from 'expo-secure-store';
 
 import { usePinStore } from '@/shared/auth/pinStore';
 import { useSessionStore } from '@/shared/auth/sessionStore';
@@ -11,6 +13,11 @@ import Settings from './Settings';
 import { useSettingsStore } from './store/settingsStore';
 
 const mockPush = jest.fn();
+
+const secureStore = (SecureStore as unknown as { __store: Map<string, string> }).__store;
+const authenticate = jest.mocked(LocalAuthentication.authenticateAsync);
+const hasHardware = jest.mocked(LocalAuthentication.hasHardwareAsync);
+const isEnrolled = jest.mocked(LocalAuthentication.isEnrolledAsync);
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
@@ -28,7 +35,11 @@ beforeEach(async () => {
     signOut,
   });
   // A phone that can keep a PIN, with none set yet.
-  usePinStore.setState({ status: 'none', locked: false, supported: true });
+  secureStore.clear();
+  usePinStore.setState({ status: 'none', locked: false, supported: true, biometricEnabled: false });
+  hasHardware.mockResolvedValue(true);
+  isEnrolled.mockResolvedValue(true);
+  authenticate.mockReset().mockResolvedValue({ success: true });
   useSettingsStore.setState({ theme: 'light', language: 'en' });
   await i18n.changeLanguage('en');
   mockPush.mockClear();
@@ -111,39 +122,64 @@ describe('Settings screen', () => {
     });
   });
 
-  describe('PIN', () => {
-    it('offers to set a PIN when there is none, and opens the screen for it', async () => {
+  describe('PIN lock', () => {
+    const pinSwitch = () => screen.getByRole('switch', { name: 'PIN lock' });
+
+    it('is off when there is no PIN, and Change PIN cannot be used yet', async () => {
+      await renderWithProviders(<Settings />);
+
+      expect(pinSwitch()).not.toBeChecked();
+      expect(screen.getByRole('button', { name: 'Change PIN' })).toBeDisabled();
+      expect(screen.getByText('Turn on the PIN lock first')).toBeVisible();
+    });
+
+    it('opens the screen to set a PIN when it is turned on', async () => {
       const user = userEvent.setup();
       await renderWithProviders(<Settings />);
 
-      expect(screen.getByText('Off')).toBeVisible();
-      expect(screen.queryByRole('button', { name: 'Change PIN' })).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Remove PIN' })).toBeNull();
-      await user.press(screen.getByRole('button', { name: 'Set PIN' }));
+      await user.press(pinSwitch());
 
       expect(mockPush).toHaveBeenCalledWith('/set-pin');
     });
 
-    it('offers to change or remove the PIN when there is one', async () => {
+    it('is on when there is a PIN, and Change PIN opens its screen', async () => {
       const user = userEvent.setup();
       usePinStore.setState({ status: 'set' });
       await renderWithProviders(<Settings />);
 
-      expect(screen.queryByRole('button', { name: 'Set PIN' })).toBeNull();
+      expect(pinSwitch()).toBeChecked();
       await user.press(screen.getByRole('button', { name: 'Change PIN' }));
-      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/set-pin', params: { mode: 'change' } });
-      await user.press(screen.getByRole('button', { name: 'Remove PIN' }));
-      expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/set-pin', params: { mode: 'remove' } });
+
+      expect(mockPush).toHaveBeenCalledWith({ pathname: '/set-pin', params: { mode: 'change' } });
     });
 
-    it('is disabled, with the reason, where there is no secure storage (the web)', async () => {
+    it('asks for the current PIN when it is turned off', async () => {
+      const user = userEvent.setup();
+      usePinStore.setState({ status: 'set' });
+      await renderWithProviders(<Settings />);
+
+      await user.press(pinSwitch());
+
+      expect(mockPush).toHaveBeenCalledWith({ pathname: '/set-pin', params: { mode: 'remove' } });
+    });
+
+    it('does not turn itself on or off: it shows what the PIN screen did', async () => {
+      const user = userEvent.setup();
+      await renderWithProviders(<Settings />);
+
+      await user.press(pinSwitch());
+
+      expect(pinSwitch()).not.toBeChecked();
+    });
+
+    it('explains, in a dialog, where a PIN cannot be kept (the web)', async () => {
       const user = userEvent.setup();
       usePinStore.setState({ supported: false });
       await renderWithProviders(<Settings />);
 
-      expect(screen.getByRole('button', { name: 'Set PIN' })).toBeDisabled();
-      expect(screen.getByText('Not available on this device')).toBeVisible();
-      await user.press(screen.getByRole('button', { name: 'Set PIN' }));
+      await user.press(pinSwitch());
+
+      expect(screen.getByRole('header', { name: 'PIN lock is not available' })).toBeVisible();
       expect(mockPush).not.toHaveBeenCalled();
     });
 
@@ -152,8 +188,216 @@ describe('Settings screen', () => {
       await i18n.changeLanguage('pl');
       await renderWithProviders(<Settings />, { language: 'pl' });
 
+      expect(screen.getByRole('switch', { name: 'Blokada PIN-em' })).toBeChecked();
       expect(screen.getByRole('button', { name: 'Zmień PIN' })).toBeVisible();
-      expect(screen.getByRole('button', { name: 'Usuń PIN' })).toBeVisible();
+    });
+  });
+
+  describe('biometric unlock', () => {
+    // A PIN that is really saved, as the switch needs it to save its own setting.
+    const withPin = async () => {
+      await usePinStore.getState().restore();
+      await usePinStore.getState().setPin('123456');
+    };
+    const biometricSwitch = () => screen.getByRole('switch', { name: 'Biometric unlock' });
+    const closeDialog = (user: ReturnType<typeof userEvent.setup>) =>
+      user.press(screen.getAllByRole('button', { name: 'OK' }).at(-1)!);
+
+    it('is off, and can be tapped, even when there is no PIN', async () => {
+      await renderWithProviders(<Settings />);
+
+      expect(biometricSwitch()).toBeEnabled();
+      expect(biometricSwitch()).not.toBeChecked();
+    });
+
+    it('says a PIN is needed first, in a dialog, when there is none', async () => {
+      const user = userEvent.setup();
+      await renderWithProviders(<Settings />);
+
+      await user.press(biometricSwitch());
+
+      expect(screen.getByRole('header', { name: 'Turn on the PIN lock first' })).toBeVisible();
+      expect(authenticate).not.toHaveBeenCalled();
+      expect(usePinStore.getState().biometricEnabled).toBe(false);
+    });
+
+    it('closes the dialog with OK', async () => {
+      const user = userEvent.setup();
+      await renderWithProviders(<Settings />);
+      await user.press(biometricSwitch());
+
+      await closeDialog(user);
+
+      expect(screen.queryByRole('header', { name: 'Turn on the PIN lock first' })).toBeNull();
+    });
+
+    it('turns on after the person passes the system dialog once', async () => {
+      const user = userEvent.setup();
+      await withPin();
+      await renderWithProviders(<Settings />);
+
+      await user.press(biometricSwitch());
+
+      await waitFor(() => expect(biometricSwitch()).toBeChecked());
+      expect(authenticate).toHaveBeenCalledWith(
+        expect.objectContaining({ promptMessage: 'Confirm to turn on biometric unlock' }),
+      );
+      expect(usePinStore.getState().biometricEnabled).toBe(true);
+    });
+
+    it('stays off, with no message, when the person cancels the system dialog', async () => {
+      const user = userEvent.setup();
+      authenticate.mockResolvedValue({ success: false, error: 'user_cancel' });
+      await withPin();
+      await renderWithProviders(<Settings />);
+
+      await user.press(biometricSwitch());
+      await act(async () => {});
+
+      expect(biometricSwitch()).not.toBeChecked();
+      expect(usePinStore.getState().biometricEnabled).toBe(false);
+      expect(screen.queryByRole('header', { name: /Biometrics/ })).toBeNull();
+    });
+
+    it('says why, in a dialog, when the app was built without the Face ID permission text', async () => {
+      const user = userEvent.setup();
+      // iOS answers a build like that without showing any system dialog.
+      authenticate.mockResolvedValue({
+        success: false,
+        error: 'missing_usage_description',
+      } as unknown as Awaited<ReturnType<typeof LocalAuthentication.authenticateAsync>>);
+      await withPin();
+      await renderWithProviders(<Settings />);
+
+      await user.press(biometricSwitch());
+
+      expect(await screen.findByRole('header', { name: 'Biometrics could not be used' })).toBeVisible();
+      expect(screen.getByText(/Reason: missing_usage_description/)).toBeVisible();
+      expect(biometricSwitch()).not.toBeChecked();
+    });
+
+    it('says so, in a dialog, when the face or finger is not recognized', async () => {
+      const user = userEvent.setup();
+      authenticate.mockResolvedValue({ success: false, error: 'authentication_failed' });
+      await withPin();
+      await renderWithProviders(<Settings />);
+
+      await user.press(biometricSwitch());
+
+      expect(await screen.findByRole('header', { name: 'Not recognized' })).toBeVisible();
+      expect(biometricSwitch()).not.toBeChecked();
+    });
+
+    it('says so, in a dialog, when the system has locked biometrics', async () => {
+      const user = userEvent.setup();
+      authenticate.mockResolvedValue({ success: false, error: 'lockout' });
+      await withPin();
+      await renderWithProviders(<Settings />);
+
+      await user.press(biometricSwitch());
+
+      expect(await screen.findByRole('header', { name: 'Biometrics are locked' })).toBeVisible();
+    });
+
+    it('turns off without asking the person anything', async () => {
+      const user = userEvent.setup();
+      await withPin();
+      await usePinStore.getState().enableBiometric({ message: 'Confirm', cancelLabel: 'Use PIN' });
+      authenticate.mockClear();
+      await renderWithProviders(<Settings />);
+      expect(biometricSwitch()).toBeChecked();
+
+      await user.press(biometricSwitch());
+
+      await waitFor(() => expect(biometricSwitch()).not.toBeChecked());
+      expect(authenticate).not.toHaveBeenCalled();
+      expect(usePinStore.getState().biometricEnabled).toBe(false);
+    });
+
+    it('explains, in a dialog, when the device has no Face ID or fingerprint sensor', async () => {
+      const user = userEvent.setup();
+      hasHardware.mockResolvedValue(false);
+      await withPin();
+      await renderWithProviders(<Settings />);
+
+      await user.press(biometricSwitch());
+
+      expect(await screen.findByRole('header', { name: 'Biometrics are not available' })).toBeVisible();
+      expect(authenticate).not.toHaveBeenCalled();
+      expect(biometricSwitch()).not.toBeChecked();
+    });
+
+    it('explains, in a dialog, when Face ID or a fingerprint is not set up on the device', async () => {
+      const user = userEvent.setup();
+      isEnrolled.mockResolvedValue(false);
+      await withPin();
+      await renderWithProviders(<Settings />);
+
+      await user.press(biometricSwitch());
+
+      expect(await screen.findByRole('header', { name: 'Biometrics are not set up' })).toBeVisible();
+      expect(screen.getByText(/Set up Face ID or a fingerprint in your device settings/)).toBeVisible();
+      expect(authenticate).not.toHaveBeenCalled();
+    });
+
+    it('notices Face ID being set up while Settings stays open', async () => {
+      const user = userEvent.setup();
+      isEnrolled.mockResolvedValue(false);
+      await withPin();
+      await renderWithProviders(<Settings />);
+      await user.press(biometricSwitch());
+      await screen.findByRole('header', { name: 'Biometrics are not set up' });
+      await closeDialog(user);
+
+      // The person sets up Face ID in the device settings and comes back to this screen.
+      isEnrolled.mockResolvedValue(true);
+      await user.press(biometricSwitch());
+
+      await waitFor(() => expect(biometricSwitch()).toBeChecked());
+    });
+
+    it('can still be turned off when the face or finger was removed from the device', async () => {
+      const user = userEvent.setup();
+      await withPin();
+      await usePinStore.getState().enableBiometric({ message: 'Confirm', cancelLabel: 'Use PIN' });
+      isEnrolled.mockResolvedValue(false);
+      await renderWithProviders(<Settings />);
+
+      await user.press(biometricSwitch());
+
+      await waitFor(() => expect(usePinStore.getState().biometricEnabled).toBe(false));
+    });
+
+    it('explains, in a dialog, where a PIN cannot be kept (the web)', async () => {
+      const user = userEvent.setup();
+      usePinStore.setState({ supported: false });
+      await renderWithProviders(<Settings />);
+
+      await user.press(biometricSwitch());
+
+      expect(screen.getByRole('header', { name: 'PIN lock is not available' })).toBeVisible();
+    });
+
+    it('has the failure dialogs in Polish too', async () => {
+      const user = userEvent.setup();
+      authenticate.mockResolvedValue({ success: false, error: 'authentication_failed' });
+      await withPin();
+      await i18n.changeLanguage('pl');
+      await renderWithProviders(<Settings />, { language: 'pl' });
+
+      await user.press(screen.getByRole('switch', { name: 'Odblokowanie biometryczne' }));
+
+      expect(await screen.findByRole('header', { name: 'Nie rozpoznano' })).toBeVisible();
+    });
+
+    it('is in Polish when the language is Polish', async () => {
+      const user = userEvent.setup();
+      await i18n.changeLanguage('pl');
+      await renderWithProviders(<Settings />, { language: 'pl' });
+
+      await user.press(screen.getByRole('switch', { name: 'Odblokowanie biometryczne' }));
+
+      expect(screen.getByRole('header', { name: 'Najpierw włącz blokadę PIN-em' })).toBeVisible();
     });
   });
 
@@ -164,13 +408,6 @@ describe('Settings screen', () => {
     ])('"%s" is shown but disabled until the feature exists', async (name) => {
       await renderWithProviders(<Settings />);
       expect(screen.getByRole('button', { name })).toBeDisabled();
-    });
-
-    it('the biometric switch is shown off and disabled', async () => {
-      await renderWithProviders(<Settings />);
-      const row = screen.getByRole('switch', { name: 'Biometric unlock' });
-      expect(row).toBeDisabled();
-      expect(row).not.toBeChecked();
     });
 
     it('says they are coming soon', async () => {

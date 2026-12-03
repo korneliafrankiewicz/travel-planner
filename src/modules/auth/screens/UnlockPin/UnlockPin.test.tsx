@@ -1,4 +1,5 @@
-import { act, screen, userEvent } from '@testing-library/react-native';
+import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
+import * as LocalAuthentication from 'expo-local-authentication';
 
 import { usePinStore } from '@/shared/auth/pinStore';
 import { loadPinRecord, savePinRecord } from '@/shared/auth/pinStorage';
@@ -7,6 +8,10 @@ import { i18n } from '@/shared/i18n';
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 
 import UnlockPin from './UnlockPin';
+
+const authenticate = jest.mocked(LocalAuthentication.authenticateAsync);
+const hasHardware = jest.mocked(LocalAuthentication.hasHardwareAsync);
+const isEnrolled = jest.mocked(LocalAuthentication.isEnrolledAsync);
 
 const PIN = '123456';
 const WRONG = '111111';
@@ -37,7 +42,11 @@ beforeEach(async () => {
     failedAttempts: 0,
     lockedUntil: 0,
     supported: false,
+    biometricEnabled: false,
   });
+  hasHardware.mockResolvedValue(true);
+  isEnrolled.mockResolvedValue(true);
+  authenticate.mockReset().mockResolvedValue({ success: true });
   useSessionStore.setState({
     status: 'signedIn',
     user: { id: 'u1', name: 'Anna Nowak', email: 'anna@example.com' },
@@ -224,6 +233,152 @@ describe('Unlock screen', () => {
       await user.press(screen.getByRole('button', { name: 'Cancel' }));
 
       expect(signOut).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('biometric unlock', () => {
+    const turnOnBiometrics = async () => {
+      await usePinStore.getState().enableBiometric({ message: 'Confirm', cancelLabel: 'Use PIN' });
+      authenticate.mockClear();
+      // The app starts again: the PIN is found and the lock is closed.
+      usePinStore.setState({ status: 'unknown', locked: false, biometricEnabled: false });
+      await usePinStore.getState().restore();
+    };
+
+    it('opens the system dialog by itself and unlocks when the person passes', async () => {
+      await turnOnBiometrics();
+
+      await renderWithProviders(<UnlockPin />);
+
+      await waitFor(() => expect(usePinStore.getState().locked).toBe(false));
+      expect(authenticate).toHaveBeenCalledTimes(1);
+      expect(authenticate).toHaveBeenCalledWith(
+        expect.objectContaining({ promptMessage: 'Unlock the app', cancelLabel: 'Use PIN' }),
+      );
+    });
+
+    it('stays on the PIN, with no message and no wrong guess, when the person cancels', async () => {
+      await turnOnBiometrics();
+      authenticate.mockResolvedValue({ success: false, error: 'user_cancel' });
+
+      await renderWithProviders(<UnlockPin />);
+
+      expect(await screen.findByRole('button', { name: 'Unlock with biometrics' })).toBeVisible();
+      expect(usePinStore.getState().locked).toBe(true);
+      expect(usePinStore.getState().failedAttempts).toBe(0);
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('says so, under the keypad, when the face or finger is not recognized', async () => {
+      await turnOnBiometrics();
+      authenticate.mockResolvedValue({ success: false, error: 'authentication_failed' });
+
+      await renderWithProviders(<UnlockPin />);
+
+      expect(
+        await screen.findByText('Face ID or your fingerprint was not recognized. Try again or use your PIN.'),
+      ).toBeVisible();
+      expect(usePinStore.getState().failedAttempts).toBe(0);
+    });
+
+    it('says so when biometrics are locked, and when they cannot be used', async () => {
+      const user = userEvent.setup();
+      await turnOnBiometrics();
+      authenticate.mockResolvedValue({ success: false, error: 'lockout' });
+      await renderWithProviders(<UnlockPin />);
+      expect(await screen.findByText(/Too many tries/)).toBeVisible();
+
+      authenticate.mockResolvedValue({
+        success: false,
+        error: 'missing_usage_description',
+      } as unknown as Awaited<ReturnType<typeof LocalAuthentication.authenticateAsync>>);
+      await user.press(screen.getByRole('button', { name: 'Unlock with biometrics' }));
+
+      expect(await screen.findByText('Biometrics could not be used right now. Use your PIN.')).toBeVisible();
+      expect(screen.queryByText(/Too many tries/)).toBeNull();
+    });
+
+    it('takes the message away when the person tries again and passes', async () => {
+      const user = userEvent.setup();
+      await turnOnBiometrics();
+      authenticate.mockResolvedValue({ success: false, error: 'authentication_failed' });
+      await renderWithProviders(<UnlockPin />);
+      await screen.findByText(/was not recognized/);
+
+      authenticate.mockResolvedValue({ success: true });
+      await user.press(screen.getByRole('button', { name: 'Unlock with biometrics' }));
+
+      await waitFor(() => expect(usePinStore.getState().locked).toBe(false));
+    });
+
+    it('still takes the PIN after the person cancelled', async () => {
+      const user = userEvent.setup();
+      await turnOnBiometrics();
+      authenticate.mockResolvedValue({ success: false, error: 'user_cancel' });
+      await renderWithProviders(<UnlockPin />);
+      await screen.findByRole('button', { name: 'Unlock with biometrics' });
+
+      await enter(user, PIN);
+
+      await waitFor(() => expect(usePinStore.getState().locked).toBe(false));
+    });
+
+    it('tries again when the button is pressed', async () => {
+      const user = userEvent.setup();
+      await turnOnBiometrics();
+      authenticate.mockResolvedValue({ success: false, error: 'user_cancel' });
+      await renderWithProviders(<UnlockPin />);
+      await user.press(await screen.findByRole('button', { name: 'Unlock with biometrics' }));
+      expect(usePinStore.getState().locked).toBe(true);
+
+      authenticate.mockResolvedValue({ success: true });
+      await user.press(screen.getByRole('button', { name: 'Unlock with biometrics' }));
+
+      await waitFor(() => expect(usePinStore.getState().locked).toBe(false));
+    });
+
+    it('opens the dialog only once by itself, however often the screen renders', async () => {
+      await turnOnBiometrics();
+      authenticate.mockResolvedValue({ success: false, error: 'user_cancel' });
+
+      await renderWithProviders(<UnlockPin />);
+      await screen.findByRole('button', { name: 'Unlock with biometrics' });
+      // A new language renders the screen again, with new texts for the dialog.
+      await act(async () => {
+        await i18n.changeLanguage('pl');
+      });
+      await screen.findByRole('button', { name: 'Odblokuj biometrią' });
+
+      expect(authenticate).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing, and shows no button, when it is off', async () => {
+      await renderWithProviders(<UnlockPin />);
+      await act(async () => {});
+
+      expect(authenticate).not.toHaveBeenCalled();
+      expect(screen.queryByRole('button', { name: 'Unlock with biometrics' })).toBeNull();
+    });
+
+    it('does nothing, and shows no button, when the device no longer has a face or finger', async () => {
+      await turnOnBiometrics();
+      isEnrolled.mockResolvedValue(false);
+
+      await renderWithProviders(<UnlockPin />);
+      await act(async () => {});
+
+      expect(authenticate).not.toHaveBeenCalled();
+      expect(screen.queryByRole('button', { name: 'Unlock with biometrics' })).toBeNull();
+      expect(usePinStore.getState().locked).toBe(true);
+    });
+
+    it('is in Polish when the language is Polish', async () => {
+      await turnOnBiometrics();
+      authenticate.mockResolvedValue({ success: false, error: 'user_cancel' });
+
+      await renderWithProviders(<UnlockPin />, { language: 'pl' });
+
+      expect(await screen.findByRole('button', { name: 'Odblokuj biometrią' })).toBeVisible();
     });
   });
 

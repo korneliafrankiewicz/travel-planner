@@ -79,6 +79,19 @@ export const auth: Translations<typeof en> = {
         cancel: 'Anuluj',
       },
     },
+    biometric: {
+      prompt: 'Odblokuj aplikację',
+      enablePrompt: 'Potwierdź, aby włączyć odblokowanie biometryczne',
+      cancel: 'Użyj PIN-u',
+      useButton: 'Odblokuj biometrią',
+      errors: {
+        notRecognized:
+          'Face ID lub odcisk palca nie został rozpoznany. Spróbuj ponownie albo użyj PIN-u.',
+        lockedOut:
+          'Zbyt wiele prób. Użyj PIN-u albo najpierw odblokuj urządzenie jego kodem.',
+        unavailable: 'Nie można teraz użyć biometrii. Użyj PIN-u.',
+      },
+    },
     errors: {
       mismatch: 'PIN-y nie są takie same. Zacznij od nowa.',
       wrong: 'Zły PIN',

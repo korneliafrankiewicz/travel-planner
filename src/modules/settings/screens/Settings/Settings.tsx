@@ -1,12 +1,10 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import type { AppLanguage } from '@/shared/i18n';
 import { maxContentWidth, spacing, typography, useTheme, webTabBarInset, type ThemeScheme } from '@/shared/theme';
-import { usePinStatus, usePinStore } from '@/shared/auth/pinStore';
 import { useSessionStore } from '@/shared/auth/sessionStore';
 import { resetSampleData } from '@/modules/trips/screens/TripList/store/resetSampleData';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
@@ -15,6 +13,7 @@ import type { SegmentedOption } from '@/shared/ui/SegmentedControl';
 import { ProfileCard } from './components/ProfileCard';
 import { SegmentedSetting } from './components/SegmentedSetting';
 import { SettingsRow } from './components/SettingsRow';
+import { SecuritySection } from './components/SecuritySection';
 import { SettingsSection } from './components/SettingsSection';
 import { useSettingsStore } from './store/settingsStore';
 
@@ -26,9 +25,6 @@ const Settings = () => {
   const setTheme = useSettingsStore((state) => state.setTheme);
   const setLanguage = useSettingsStore((state) => state.setLanguage);
   const signOut = useSessionStore((state) => state.signOut);
-  const router = useRouter();
-  const pinStatus = usePinStatus();
-  const pinSupported = usePinStore((state) => state.supported);
   const [confirmingLogOut, setConfirmingLogOut] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [resetDone, setResetDone] = useState(false);
@@ -77,45 +73,7 @@ const Settings = () => {
           />
         </SettingsSection>
 
-        {/* The biometric switch and "Lock after" are placeholders until those features exist. */}
-        <SettingsSection title={t('sections.security')}>
-          <SettingsRow
-            title={t('security.biometric.title')}
-            hint={t('comingSoon')}
-            accessibilityRole="switch"
-            checked={false}
-            disabled
-            trailing={
-              <Switch
-                disabled
-                value={false}
-                trackColor={{ false: colors.border, true: colors.accent }}
-                thumbColor={colors.surface}
-              />
-            }
-          />
-          {pinStatus === 'set' ? (
-            <>
-              <SettingsRow
-                title={t('security.changePin.title')}
-                onPress={() => router.push({ pathname: '/set-pin', params: { mode: 'change' } })}
-              />
-              <SettingsRow
-                title={t('security.removePin.title')}
-                destructive
-                onPress={() => router.push({ pathname: '/set-pin', params: { mode: 'remove' } })}
-              />
-            </>
-          ) : (
-            <SettingsRow
-              title={t('security.setPin.title')}
-              hint={pinSupported ? t('security.setPin.hint') : t('security.setPin.unavailable')}
-              disabled={!pinSupported}
-              onPress={() => router.push('/set-pin')}
-            />
-          )}
-          <SettingsRow title={t('security.lockAfter.title')} hint={t('comingSoon')} disabled />
-        </SettingsSection>
+        <SecuritySection />
 
         <SettingsSection title={t('sections.account')}>
           <SettingsRow title={t('account.logOut.title')} onPress={() => setConfirmingLogOut(true)} />

@@ -25,22 +25,55 @@ export const settings: Translations<typeof en> = {
     },
   },
   security: {
+    pinLock: {
+      title: 'Blokada PIN-em',
+    },
     biometric: {
       title: 'Odblokowanie biometryczne',
     },
-    setPin: {
-      title: 'Ustaw PIN',
-      hint: 'Wyłączony',
-      unavailable: 'Niedostępne na tym urządzeniu',
-    },
     changePin: {
       title: 'Zmień PIN',
-    },
-    removePin: {
-      title: 'Usuń PIN',
+      needsPin: 'Najpierw włącz blokadę PIN-em',
     },
     lockAfter: {
       title: 'Blokuj po',
+    },
+    dialog: {
+      close: 'OK',
+      pinUnavailable: {
+        title: 'Blokada PIN-em jest niedostępna',
+        message: 'To urządzenie nie potrafi bezpiecznie przechować PIN-u, więc nie można tu włączyć blokady.',
+      },
+      biometricNeedsPin: {
+        title: 'Najpierw włącz blokadę PIN-em',
+        message:
+          'Odblokowanie biometryczne działa razem z PIN-em. PIN jest potrzebny, gdy Face ID lub odcisk palca nie zadziała.',
+      },
+      biometricNoHardware: {
+        title: 'Biometria jest niedostępna',
+        message:
+          'To urządzenie nie ma czytnika Face ID ani odcisków palców, więc nie można użyć odblokowania biometrycznego.',
+      },
+      biometricNotEnrolled: {
+        title: 'Biometria nie jest skonfigurowana',
+        message:
+          'Skonfiguruj Face ID lub odcisk palca w ustawieniach urządzenia, a potem wróć i włącz tę opcję.',
+      },
+      biometricNotRecognized: {
+        title: 'Nie rozpoznano',
+        message:
+          'Face ID lub odcisk palca nie został rozpoznany, więc odblokowanie biometryczne nie zostało włączone. Spróbuj ponownie.',
+      },
+      biometricLockedOut: {
+        title: 'Biometria jest zablokowana',
+        message:
+          'Było zbyt wiele nieudanych prób. Odblokuj urządzenie raz jego kodem, a potem spróbuj ponownie.',
+      },
+      biometricFailed: {
+        title: 'Nie można użyć biometrii',
+        message:
+          'Urządzenie nie przyjęło żądania, więc odblokowanie biometryczne nie zostało włączone. Spróbuj ponownie. Powód: {{code}}',
+      },
     },
   },
   account: {

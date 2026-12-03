@@ -13,7 +13,8 @@ type SettingsRowProps = {
   trailing?: ReactNode;
   destructive?: boolean;
   disabled?: boolean;
-  // Makes the row a button. Without it the row only shows information.
+  // Makes the row a button, or a switch with `accessibilityRole="switch"`. Without it the row
+  // only shows information.
   onPress?: () => void;
   accessibilityRole?: 'button' | 'switch';
   // Only for `accessibilityRole="switch"`.
@@ -49,9 +50,10 @@ export const SettingsRow = ({
   if (onPress !== undefined && !disabled) {
     return (
       <Pressable
-        accessibilityRole="button"
+        accessibilityRole={accessibilityRole}
         accessibilityLabel={title}
         accessibilityHint={hint}
+        accessibilityState={accessibilityRole === 'switch' ? { checked } : undefined}
         onPress={onPress}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
         {content}

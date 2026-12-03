@@ -75,6 +75,19 @@ export const auth = {
         cancel: 'Cancel',
       },
     },
+    biometric: {
+      // Shown by the system in its own dialog, under the app's name.
+      prompt: 'Unlock the app',
+      enablePrompt: 'Confirm to turn on biometric unlock',
+      cancel: 'Use PIN',
+      useButton: 'Unlock with biometrics',
+      errors: {
+        notRecognized: 'Face ID or your fingerprint was not recognized. Try again or use your PIN.',
+        lockedOut:
+          'Too many tries. Use your PIN, or unlock the device once with its passcode first.',
+        unavailable: 'Biometrics could not be used right now. Use your PIN.',
+      },
+    },
     errors: {
       mismatch: 'The PINs do not match. Start again.',
       wrong: 'Wrong PIN',

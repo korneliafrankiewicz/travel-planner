@@ -89,7 +89,18 @@ describe this: <https://docs.expo.dev/router/advanced/protected.md>.
 ## The PIN lock
 
 A 6-digit PIN **unlocks a session that already exists**. It does not replace the password: the
-user logs in with email and password first, then sets a PIN in **Settings > Security > Set PIN**.
+user logs in with email and password first, then turns on **Settings > Security > PIN lock**.
+
+**Settings > Security** has three controls (`SecuritySection`, `useSecuritySettings`):
+
+| Control | What it does |
+| --- | --- |
+| **PIN lock** (switch) | On means a PIN is set. Turning it on opens the Set PIN screen; turning it off opens the Remove PIN screen, which asks for the current PIN. The switch only shows the state, so it moves when the flow is finished and not when it is tapped |
+| **Change PIN** (row) | Asks for the current PIN, then a new one twice. Disabled, with the reason, while the lock is off |
+| **Biometric unlock** (switch) | See [Biometric unlock](#biometric-unlock) |
+
+When a switch cannot do what it was asked to, it does not stay greyed out: a dialog
+(`MessageDialog`) says why.
 
 | Part | File |
 | --- | --- |
@@ -122,11 +133,48 @@ user logs in with email and password first, then sets a PIN in **Settings > Secu
 - **The PIN belongs to the session.** It is deleted on log out, when the saved session is no
   longer valid, and when a PIN is found without a session. If the PIN cannot be read at the
   moment it is checked, the user is logged out rather than let in.
-- **Web.** There is no secure storage, so the PIN is **not available**: the Settings row is
-  disabled and says so.
-- **Not built yet:** biometric unlock (the switch in Settings is a placeholder), locking after
-  the app was in the background (the "Lock after" row is a placeholder), and offering a PIN right
-  after the first log in.
+- **Web.** There is no secure storage, so the PIN is **not available**: tapping the PIN lock
+  switch opens a dialog that says so.
+- **Not built yet:** locking after the app was in the background (the "Lock after" row is a
+  placeholder), and offering a PIN right after the first log in.
+
+### Biometric unlock
+
+Face ID, Touch ID or a fingerprint can open the lock as well as the PIN. It is a switch in
+**Settings > Security > Biometric unlock**, and it uses `expo-local-authentication`
+(`src/shared/auth/biometrics.ts`).
+
+- **It needs a PIN.** The PIN is what the person falls back to. The switch can always be tapped,
+  and when turning it on is not possible a **dialog says why**: no PIN yet, no Face ID or
+  fingerprint sensor on the device, or none set up in the device's settings. It can always be
+  switched **off**, even if the face or finger was removed since.
+- **The device is asked at the moment of the tap**, not when Settings opens, because Face ID can
+  be set up while the app is running (`getBiometricStatus`).
+- **Turning it on asks the person to pass the system dialog once**, so it is known to work. The
+  setting is kept in the same secure storage entry as the PIN (`biometric`). A PIN saved before
+  this existed has it off. Changing the PIN keeps it; removing the PIN removes it.
+- **On the Unlock screen** the system dialog opens once by itself, and a button opens it again.
+  The keypad is always there. Cancelling or failing is **not a wrong guess**.
+- **A pass ends a wait** after wrong PINs and forgets the wrong guesses, because the system limits
+  biometric tries by itself. If the last face or finger is removed from the device, the button
+  and the dialog do not show and the PIN is the only way.
+- **A failure is never silent.** Leaving the system dialog says nothing (it is the person's
+  choice). Any other failure is shown, with the system's own code, in a dialog in Settings or as a
+  message under the keypad on the Unlock screen: not recognized, locked out after too many tries,
+  or unavailable. An iOS build **without the Face ID permission text** gets no system dialog at
+  all and only the code `missing_usage_description`, so that code is shown too; see
+  [Troubleshooting](troubleshooting.md#biometric-unlock-does-nothing-or-the-pin-lock-needs-the-pin-again).
+- **The device passcode is not offered** in the dialog (`disableDeviceFallback`), because it would
+  be a second way around the PIN.
+- **Limit.** Anyone whose face or finger is enrolled on the phone can unlock the app, and a person
+  who knows the device passcode can enrol another. The app does not bind the unlock to the
+  biometric set that existed when it was turned on.
+- **Native setup.** The `expo-local-authentication` plugin in `app.json` adds the Face ID usage
+  text (`NSFaceIDUsageDescription`, English only for now) and the Android permissions. After
+  changing it the app needs a new development build (`npx expo run:ios`); a reload is not
+  enough. On the iOS simulator use **Features > Face ID > Enrolled**, then **Matching Face** or
+  **Non-matching Face** to answer the dialog.
+- **Web.** Not available (there is no PIN there either).
 
 ## Which service the app uses
 
