@@ -5,19 +5,16 @@ import { useTranslation } from 'react-i18next';
 
 import { spacing, typography, useTheme } from '@/shared/theme';
 
-import type { Stop } from '../../TripList/schema/stopSchema';
+import type { Stop } from '../../../schema/stopSchema';
 import { formatDistance } from '../utils/formatDistance';
 import { buildDayRoute } from '../utils/route';
 import { DayRouteMap } from './DayRouteMap';
 
 type DayRouteProps = {
-  // The stops of one day, in the order of the day.
   stops: Stop[];
 };
 
-// Under a day: its stops with a place, joined in order on a map with the distances. It starts
-// closed, because every open map is a native view and a trip can have many days.
-// Shows nothing unless at least two stops of the day have a place.
+// Starts closed, because every open map is a native view and a trip can have many days.
 export const DayRoute = ({ stops }: DayRouteProps) => {
   const { t, i18n } = useTranslation('trips');
   const { colors } = useTheme();

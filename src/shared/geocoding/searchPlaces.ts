@@ -1,25 +1,21 @@
 import { z } from 'zod';
 
 // Place search by name or address, using Photon (https://photon.komoot.io), a search service
-// built on OpenStreetMap data. It needs no account or key, but the public server is meant for
-// light, fair use: callers must wait for the user to stop typing and cancel stale requests.
-// This is the only file that knows about Photon, so the provider can be swapped here.
+// The public Photon server is for light use: callers must debounce typing and cancel stale requests.
 const PHOTON_URL = 'https://photon.komoot.io/api/';
 
 export const MIN_QUERY_LENGTH = 3;
 const MAX_RESULTS = 5;
 const MAX_LATITUDE = 90;
 const MAX_LONGITUDE = 180;
-// Photon only understands these languages; any other value makes it reject the request.
+// Photon rejects any other language.
 const PHOTON_LANGUAGES: readonly string[] = ['en', 'de', 'fr'];
 
 export type PlaceCoordinates = { latitude: number; longitude: number };
 
 export type PlaceResult = {
-  // Stable for one place, so a list can use it as a key.
   id: string;
   name: string;
-  // Where the place is, e.g. "Avenida de Brasília, Lisbon, Portugal".
   details: string;
   coordinates: PlaceCoordinates;
 };
@@ -57,7 +53,6 @@ const responseSchema = z.object({ features: z.array(z.unknown()) });
 
 const clean = (text: string | undefined): string => text?.trim() ?? '';
 
-// Turns one feature of the response into a result, or null when it has no usable name or place.
 const toPlaceResult = (feature: unknown): PlaceResult | null => {
   const parsed = featureSchema.safeParse(feature);
   if (!parsed.success) {
@@ -74,7 +69,6 @@ const toPlaceResult = (feature: unknown): PlaceResult | null => {
     return null;
   }
 
-  // The parts that say where the place is, without repeating its name or each other.
   const details = [street, clean(properties.city), clean(properties.country)].filter(
     (part, index, parts) => part !== '' && part !== name && parts.indexOf(part) === index,
   );
@@ -89,16 +83,11 @@ const toPlaceResult = (feature: unknown): PlaceResult | null => {
 };
 
 type SearchOptions = {
-  // The language of the app. Only English is passed on; see PHOTON_LANGUAGES.
   language: string;
-  // Results near this point are ranked higher, e.g. the other places of the trip.
   near?: PlaceCoordinates | null;
   signal?: AbortSignal;
 };
 
-// Finds places that match what the user typed. Returns an empty list for a query that is
-// too short. Rejects with PlaceSearchError when the service cannot be reached or answers
-// with something unusable; a cancelled request rejects with the AbortError it was given.
 export const searchPlaces = async (
   query: string,
   { language, near = null, signal }: SearchOptions,

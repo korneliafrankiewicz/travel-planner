@@ -4,28 +4,20 @@ import { dirname } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
 
-// A very small view of a SQL database, so the rest of the server does not depend on one driver.
-// There are two implementations: PGlite (a real PostgreSQL that runs inside Node, for
-// development and tests) and `pg` (a PostgreSQL server, for production). Queries always take
-// their values as parameters ($1, $2, ...), never by building the SQL text from them.
+// Values always go in as parameters ($1, $2, ...), never built into the SQL text.
 
 export type Row = Record<string, unknown>;
 
 export interface Queryable {
   query<T extends Row = Row>(sql: string, params?: readonly unknown[]): Promise<T[]>;
-  // Runs several statements at once, without parameters. Used by the migrations.
   exec(sql: string): Promise<void>;
 }
 
 export interface Database extends Queryable {
-  // Runs `work` in a transaction: it is committed when `work` resolves and rolled back when it
-  // throws.
   transaction<T>(work: (transaction: Queryable) => Promise<T>): Promise<T>;
   close(): Promise<void>;
 }
 
-// A development and test database. Without a directory it lives in memory and is gone when the
-// process ends.
 export const createPgliteDatabase = async (directory?: string): Promise<Database> => {
   // PGlite creates the database folder itself but not the folders above it, and fails if they
   // are missing (on a fresh checkout there is no `.data` yet).
@@ -55,7 +47,6 @@ export const createPgliteDatabase = async (directory?: string): Promise<Database
   };
 };
 
-// A PostgreSQL server.
 export const createPgDatabase = (connectionString: string): Database => {
   const pool = new pg.Pool({ connectionString });
 

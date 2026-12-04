@@ -10,7 +10,6 @@ type SegmentedSettingProps<T extends string> = {
   onChange: (value: T) => void;
 };
 
-// A settings row: a label with a segmented control below it.
 export const SegmentedSetting = <T extends string>({
   label,
   options,

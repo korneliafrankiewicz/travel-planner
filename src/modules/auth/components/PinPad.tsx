@@ -17,12 +17,9 @@ const ROWS = [
 ] as const;
 
 type PinPadProps = {
-  // The digits entered so far.
   value: string;
   onChange: (value: string) => void;
-  // Called once, with the whole PIN, when the last digit is entered.
   onComplete: (pin: string) => void;
-  // Ignores presses, e.g. while the PIN is being checked or after too many wrong guesses.
   disabled?: boolean;
 };
 
@@ -124,7 +121,6 @@ const styles = StyleSheet.create({
   dots: {
     flexDirection: 'row',
     gap: spacing.lg,
-    // Room above and below the dots, so they do not crowd the text or the keypad.
     paddingVertical: spacing.lg,
     minHeight: DOT_SIZE + spacing.lg * 2,
   },

@@ -2,22 +2,14 @@ import { z } from 'zod';
 
 import { AuthError, type AuthErrorCode, type AuthService } from './types';
 
-// The auth service that talks to the back end in `server/` (see docs/api.md). It does what the
-// stand-in does, over HTTP: the screens and the session store cannot tell the two apart.
-//
-// Every answer is checked before it is used, and a server error is turned into the same
-// `AuthError` codes the screens already know. A password or a token is only ever sent in the
-// body or the Authorization header of a request to the configured address, and is never logged
-// or put in a URL.
+// A password or a token is only sent in the body or the Authorization header to the configured address,
+// and is never logged or put in a URL.
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
 type HttpAuthOptions = {
-  // The address of the server, without a trailing slash (see `resolveApiTarget`).
   baseUrl: string;
-  // Replaces `fetch`; tests use it.
   fetch?: typeof fetch;
-  // How long to wait for an answer before giving up.
   timeoutMs?: number;
 };
 
@@ -25,7 +17,6 @@ const userSchema = z.object({ id: z.string().min(1), name: z.string(), email: z.
 const authResultSchema = z.object({ token: z.string().min(1), user: userSchema });
 const meSchema = z.object({ user: userSchema });
 
-// The codes of the server that the app has a message for. Anything else is "unknown".
 const knownCodes: readonly AuthErrorCode[] = [
   'invalidCredentials',
   'emailTaken',
@@ -48,9 +39,7 @@ const codeFor = (status: number, body: unknown): AuthErrorCode => {
 
 type RequestOptions = {
   body?: unknown;
-  // The session token, sent as `Authorization: Bearer <token>`.
   token?: string;
-  // The status that means success; any other status is a failure.
   expectedStatus: number;
 };
 
@@ -61,8 +50,6 @@ export const createHttpAuthService = ({
 }: HttpAuthOptions): AuthService => {
   const send: typeof fetch = fetchOverride ?? ((input, init) => globalThis.fetch(input, init));
 
-  // Sends a request and gives back the body of the answer. Throws an AuthError for anything that
-  // is not the expected answer.
   const request = async (method: 'GET' | 'POST', path: string, options: RequestOptions): Promise<unknown> => {
     const controller = new AbortController();
     // The timer runs until the whole answer was read, so a server that sends the headers and then
@@ -84,7 +71,6 @@ export const createHttpAuthService = ({
       status = response.status;
       text = await response.text();
     } catch {
-      // No connection, a refused connection, or no answer in time.
       throw new AuthError('network');
     } finally {
       clearTimeout(timer);
@@ -105,8 +91,6 @@ export const createHttpAuthService = ({
     return body;
   };
 
-  // Checks an answer that should hold data. An answer in another shape is a mistake of the
-  // server (or something in between), and the user cannot do anything about it.
   const parse = <Schema extends z.ZodType>(schema: Schema, body: unknown): z.output<Schema> => {
     const result = schema.safeParse(body);
     if (!result.success) {

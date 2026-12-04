@@ -10,7 +10,7 @@ import { PillButton } from '@/shared/ui/PillButton';
 import { AuthScreen } from '../../components/AuthScreen';
 import { AuthSwitchPrompt } from '../../components/AuthSwitchPrompt';
 import { FormMessage } from '../../components/FormMessage';
-import { PasswordField } from '../../components/PasswordField';
+import { PasswordField } from '../../../../shared/ui/PasswordField';
 import { PasswordStrengthMeter } from '../../components/PasswordStrengthMeter';
 import { TermsCheckbox } from './components/TermsCheckbox';
 import { useSignUpForm } from './hooks/useSignUpForm';

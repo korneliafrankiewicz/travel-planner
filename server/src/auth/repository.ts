@@ -1,7 +1,5 @@
 import type { Queryable } from '../db/database.js';
 
-// All the SQL of accounts, sessions and password resets. Values always go in as parameters.
-
 export type UserRecord = {
   id: string;
   email: string;
@@ -51,7 +49,6 @@ export const findUserById = async (db: Queryable, id: string): Promise<UserRecor
   return rows[0] === undefined ? null : toUser(rows[0]);
 };
 
-// Removes the user. Their sessions and reset tokens go with it (ON DELETE CASCADE).
 export const deleteUser = async (db: Queryable, id: string): Promise<void> => {
   await db.query('DELETE FROM users WHERE id = $1', [id]);
 };
@@ -80,7 +77,6 @@ export const createSession = async (
   ]);
 };
 
-// The user a session token belongs to, or null when the token is unknown or has expired.
 export const findUserBySessionHash = async (
   db: Queryable,
   tokenHash: string,
@@ -108,7 +104,6 @@ export const deleteExpiredSessions = async (db: Queryable, now: Date): Promise<v
   await db.query('DELETE FROM sessions WHERE expires_at <= $1', [now]);
 };
 
-// Only the newest reset link of a user works: asking again cancels the one before.
 export const createPasswordReset = async (
   db: Queryable,
   reset: { userId: string; tokenHash: string; expiresAt: Date },
@@ -121,8 +116,7 @@ export const createPasswordReset = async (
   ]);
 };
 
-// Uses up a reset token. Returns the user it was made for, or null when it is unknown, already
-// used or expired. It is one statement, so two requests with the same token cannot both succeed.
+// One statement, so two requests with the same token cannot both succeed.
 export const consumePasswordReset = async (
   db: Queryable,
   tokenHash: string,

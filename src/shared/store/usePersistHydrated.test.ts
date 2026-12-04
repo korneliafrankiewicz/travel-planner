@@ -2,7 +2,6 @@ import { act, renderHook } from '@testing-library/react-native';
 
 import { usePersistHydrated } from './usePersistHydrated';
 
-// A stand-in for a Zustand store's `persist` API that the test controls.
 const createFakePersist = (hydrated: boolean) => {
   let isHydrated = hydrated;
   const listeners = new Set<(state: unknown) => void>();

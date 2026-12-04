@@ -8,7 +8,6 @@ type SettingsSectionProps = {
   children: ReactNode;
 };
 
-// A titled card. Its children are rows, separated by thin dividers.
 export const SettingsSection = ({ title, children }: SettingsSectionProps) => {
   const { colors } = useTheme();
 

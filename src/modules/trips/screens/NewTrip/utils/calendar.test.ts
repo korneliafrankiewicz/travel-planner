@@ -14,7 +14,6 @@ describe('startOfMonth / addMonths', () => {
   });
 
   it('never skips a short month', () => {
-    // Adding a month to the 31st of January must land in February, not March.
     const result = addMonths(startOfMonth(new Date(2026, 0, 31)), 1);
     expect(result.getMonth()).toBe(1);
   });

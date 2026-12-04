@@ -1,48 +1,16 @@
-import type { FastifyInstance, FastifyRequest } from 'fastify';
-import type { z } from 'zod';
+import type { FastifyInstance } from 'fastify';
 
-import { HttpError, type FieldProblem } from '../errors.js';
+import { parseBody } from '../validation.js';
 import {
   deleteAccountSchema,
   loginSchema,
   passwordResetConfirmSchema,
   passwordResetSchema,
   registerSchema,
-  type PublicUser,
 } from './schemas.js';
+import { createSessionGuard } from './sessionGuard.js';
 import type { AuthService } from './service.js';
 
-declare module 'fastify' {
-  interface FastifyRequest {
-    // Set by `requireSession` on the routes that need a logged-in user.
-    user: PublicUser | null;
-    // The token of the session, set together with `user`.
-    sessionToken: string | null;
-  }
-}
-
-const BEARER = /^Bearer ([A-Za-z0-9_-]{1,200})$/i;
-
-// Checks a request body, and answers with a 400 that names each field that is wrong.
-export const parseBody = <Schema extends z.ZodType>(schema: Schema, body: unknown): z.output<Schema> => {
-  const result = schema.safeParse(body);
-  if (result.success) {
-    return result.data;
-  }
-  // One problem per field is enough to fix it; the first one found is the most basic.
-  const problems = new Map<string, FieldProblem>();
-  for (const issue of result.error.issues) {
-    const field = issue.path.join('.') || 'body';
-    if (!problems.has(field)) {
-      problems.set(field, { field, message: issue.message });
-    }
-  }
-  const details = [...problems.values()];
-  throw new HttpError(400, 'validation', 'The request is not valid', details);
-};
-
-// Limits per client address and per minute. Guessing passwords and creating accounts are the
-// things worth slowing down.
 const limits = {
   register: { max: 5, timeWindow: '1 minute' },
   login: { max: 10, timeWindow: '1 minute' },
@@ -50,20 +18,6 @@ const limits = {
   passwordReset: { max: 5, timeWindow: '1 minute' },
   passwordResetConfirm: { max: 10, timeWindow: '1 minute' },
 };
-
-// Needs `Authorization: Bearer <token>` with a token that belongs to a live session. Sets `user`
-// and `sessionToken` on the request. The routes of other modules use it too.
-export const createSessionGuard =
-  (service: AuthService) =>
-  async (request: FastifyRequest): Promise<void> => {
-    const match = BEARER.exec(request.headers.authorization ?? '');
-    if (match === null) {
-      throw new HttpError(401, 'invalidSession', 'The session is not valid');
-    }
-    const token = match[1]!;
-    request.user = await service.getSessionUser(token);
-    request.sessionToken = token;
-  };
 
 export const registerAuthRoutes = (app: FastifyInstance, service: AuthService): void => {
   app.decorateRequest('user', null);
@@ -87,7 +41,6 @@ export const registerAuthRoutes = (app: FastifyInstance, service: AuthService): 
 
   app.get('/v1/auth/me', { preHandler: requireSession }, async (request) => ({ user: request.user }));
 
-  // Deletes the account of the session's user for good. Needs the password again.
   app.post(
     '/v1/auth/delete-account',
     { preHandler: requireSession, config: { rateLimit: limits.deleteAccount } },
@@ -97,7 +50,7 @@ export const registerAuthRoutes = (app: FastifyInstance, service: AuthService): 
     },
   );
 
-  // Always 202 with an empty body, whether or not the address has an account.
+    // Always 202, whether or not the address has an account.
   app.post(
     '/v1/auth/password-reset',
     { config: { rateLimit: limits.passwordReset } },

@@ -12,7 +12,6 @@ import {
 export const useForgotPasswordForm = () => {
   const [values, setValues] = useState<ForgotPasswordValues>(emptyForgotPasswordValues);
   const [submitted, setSubmitted] = useState(false);
-  // The address a reset link was asked for; set once the request went through.
   const [sentTo, setSentTo] = useState<string | null>(null);
   const { submitting, errorKey, run, clearError } = useAuthSubmit();
 

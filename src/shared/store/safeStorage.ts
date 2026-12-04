@@ -7,12 +7,8 @@ const warn = (message: string, error: unknown) => {
   }
 };
 
-// AsyncStorage-backed JSON storage for persisted Zustand stores that never throws.
-//
-// With zustand's built-in `createJSONStorage`, a failed read or corrupt JSON leaves the store
-// "not hydrated" forever, which would keep the splash screen up indefinitely. Here a bad read
-// is treated as "nothing stored", so the store falls back to its initial state, and a failed
-// write keeps the data in memory only.
+// A failed read or corrupt JSON with zustand's `createJSONStorage` leaves the store "not hydrated" forever, keeping the
+// splash screen up. Here a bad read counts as nothing stored, and a failed write keeps the data in memory only.
 export const createSafeJsonStorage = <State>(): PersistStorage<State> => ({
   getItem: async (name) => {
     try {

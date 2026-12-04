@@ -6,7 +6,6 @@ import { PillButton } from '@/shared/ui/PillButton';
 
 type EmptyStateProps = {
   message: string;
-  // When provided, the empty state shows a primary button with this label.
   actionLabel?: string;
   onAction?: () => void;
 };

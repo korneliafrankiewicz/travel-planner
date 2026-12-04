@@ -3,14 +3,13 @@ import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useProfileIdentity } from '@/modules/profile/screens/Profile/hooks/useProfileIdentity';
-import { getInitials } from '@/modules/profile/screens/Profile/utils/getInitials';
+import { useProfileIdentity } from '@/shared/auth/useProfileIdentity';
+import { getInitials } from '@/shared/utils/getInitials';
 import { radius, spacing, typography, useTheme } from '@/shared/theme';
 import { Avatar } from '@/shared/ui/Avatar';
 
 const AVATAR_SIZE = 56;
 
-// Summary of the signed-in user. Tapping it opens the Profile screen.
 export const ProfileCard = () => {
   const { t } = useTranslation('profile');
   const { colors } = useTheme();

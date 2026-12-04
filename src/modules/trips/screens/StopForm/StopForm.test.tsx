@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 
-import type { StopInput } from '../TripList/schema/stopSchema';
+import type { StopInput } from '../../schema/stopSchema';
 import { StopForm } from './StopForm';
 import { useStopForm } from './hooks/useStopForm';
 import type { StopFormValues } from './schema/stopFormSchema';
@@ -57,7 +57,6 @@ const tapMap = async (latitude: number, longitude: number) =>
   });
 
 beforeEach(() => {
-  // "Today" is 14 December 2026, in the middle of the trip.
   jest.useFakeTimers({ now: new Date(2026, 11, 14, 12, 0), advanceTimers: true });
 });
 
@@ -76,7 +75,6 @@ describe('StopForm location', () => {
     await tapMap(38.69163, -9.21602);
     await user.press(screen.getByRole('button', { name: 'Use this location' }));
 
-    // The picker is closed and the chosen place is in the fields.
     expect(screen.queryByLabelText(PICKER_MAP)).toBeNull();
     expect(screen.getByDisplayValue('38.69163')).toBeVisible();
     expect(screen.getByDisplayValue('-9.21602')).toBeVisible();
@@ -241,10 +239,8 @@ describe('StopForm location', () => {
 
       expect(screen.getByDisplayValue('38.691586')).toBeVisible();
       expect(screen.getByDisplayValue('-9.215929')).toBeVisible();
-      // The list is closed and the field is empty again.
       expect(screen.queryByRole('button', { name: /Tower of Belém, Avenida/ })).toBeNull();
       expect(screen.getByLabelText(SEARCH)).toHaveDisplayValue('');
-      // The stop shows where it is.
       expect(screen.getByLabelText(PREVIEW_MAP)).toBeVisible();
 
       await user.press(screen.getByRole('button', { name: 'Save stop' }));

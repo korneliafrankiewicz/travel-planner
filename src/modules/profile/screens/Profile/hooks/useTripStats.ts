@@ -1,8 +1,7 @@
-import { useTripsStore } from '@/modules/trips/screens/TripList/store/tripsStore';
-import { getTripStatus, startOfDay } from '@/modules/trips/screens/TripList/utils/tripDates';
+import { useTripsStore } from '@/modules/trips/store/tripsStore';
+import { startOfDay } from '@/shared/utils/date';
+import { getTripStatus } from '@/modules/trips/utils/tripDates';
 
-// Counts of the user's trips. "Upcoming" includes a trip that is happening right now,
-// matching the Upcoming tab on the Trips screen.
 export const useTripStats = () => {
   const trips = useTripsStore((state) => state.trips);
   const today = startOfDay(new Date());

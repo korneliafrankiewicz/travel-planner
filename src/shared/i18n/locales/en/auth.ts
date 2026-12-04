@@ -82,7 +82,6 @@ export const auth = {
       },
     },
     biometric: {
-      // Shown by the system in its own dialog, under the app's name.
       prompt: 'Unlock the app',
       enablePrompt: 'Confirm to turn on biometric unlock',
       cancel: 'Use PIN',
@@ -120,8 +119,6 @@ export const auth = {
     },
     password: {
       label: 'Password',
-      show: 'Show password',
-      hide: 'Hide password',
     },
     confirmPassword: {
       label: 'Confirm password',

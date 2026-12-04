@@ -1,15 +1,10 @@
 import { z } from 'zod';
 
-// What the trips API accepts. The rules match the app's own (`tripSchema` and `stopSchema` there)
-// and the CHECKs of the database, so a trip the app accepts is accepted here. Unknown fields are
-// refused.
-
 export const MAX_TITLE_LENGTH = 120;
 export const MAX_DESTINATION_LENGTH = 200;
 export const MAX_NOTES_LENGTH = 2000;
 export const MAX_URL_LENGTH = 2000;
 export const MAX_DURATION_MINUTES = 1440;
-// Limits per person, so one account cannot fill the database.
 export const MAX_TRIPS_PER_USER = 200;
 export const MAX_STOPS_PER_TRIP = 500;
 
@@ -19,7 +14,6 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const HTTPS_URL_PATTERN = /^https:\/\/\S+$/i;
 
-// A date that really exists (not 2026-02-31).
 const isRealDate = (value: string): boolean => {
   const [year, month, day] = value.split('-').map(Number) as [number, number, number];
   const date = new Date(Date.UTC(year, month - 1, day));
@@ -31,12 +25,10 @@ const date = z
   .regex(DATE_PATTERN, 'must be a date as YYYY-MM-DD')
   .refine(isRealDate, 'must be a date that exists');
 
-// When the person made the change, as an ISO time in UTC, e.g. 2026-12-03T10:15:00.000Z.
 const updatedAt = z.iso.datetime({ message: 'must be an ISO time in UTC' }).transform((value) => new Date(value));
 
 export const idSchema = z.uuid('must be a uuid');
 
-// The text of a title is trimmed; the other texts are kept as they are.
 const title = z.string().trim().min(1, 'is required').max(MAX_TITLE_LENGTH, 'is too long');
 
 export const tripBodySchema = z
@@ -77,7 +69,6 @@ export const stopBodySchema = z.strictObject({
 // DELETE takes the time of the deletion in the query, so a deletion made offline keeps its time.
 export const deleteQuerySchema = z.strictObject({ updatedAt: updatedAt.optional() });
 
-// `since` is a `syncedAt` the server gave before. Without it, everything that is alive.
 export const syncQuerySchema = z.strictObject({
   since: z.iso.datetime({ message: 'must be an ISO time in UTC' }).transform((value) => new Date(value)).optional(),
 });
@@ -85,7 +76,7 @@ export const syncQuerySchema = z.strictObject({
 export type TripBody = z.output<typeof tripBodySchema>;
 export type StopBody = z.output<typeof stopBodySchema>;
 
-// What the app gets back. `deleted` rows are tombstones: the app removes them.
+// `deleted` rows are tombstones: the app removes them.
 export type PublicTrip = {
   id: string;
   title: string;

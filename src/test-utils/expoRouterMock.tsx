@@ -1,11 +1,5 @@
 import { Text } from 'react-native';
 
-// A stand-in for `expo-router` in screen tests. It records navigation instead of navigating,
-// and lets a test choose the route params.
-//
-// In a test file:
-//   jest.mock('expo-router', () => jest.requireActual('@/test-utils/expoRouterMock').expoRouterModule);
-//   import { router, setParams, resetRouter } from '@/test-utils/expoRouterMock';
 
 export const router = {
   push: jest.fn(),
@@ -28,7 +22,6 @@ export const resetRouter = () => {
   params = {};
 };
 
-// A redirect shows up on screen as text, so tests can see where the user would be sent.
 const Redirect = ({ href }: { href: unknown }) => (
   <Text testID="redirect">{JSON.stringify(href)}</Text>
 );

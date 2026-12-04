@@ -11,16 +11,12 @@ import { StopsMap } from './StopsMap';
 const ICON_CIRCLE_SIZE = 64;
 
 type MapSectionProps = {
-  // Shown on the fallback card; empty when the trip has no destination.
   destination: string;
-  // The stops that have a place on the map.
   markers: StopMarker[];
   onMarkerPress: (stopId: string) => void;
   onOpenMaps: () => void;
 };
 
-// The trip's stops on a map. Without any stop that has a place (or on the web, where the map
-// is not available) it shows a card that explains how to get pins and links to Google Maps.
 export const MapSection = ({ destination, markers, onMarkerPress, onOpenMaps }: MapSectionProps) => {
   const { t } = useTranslation('trips');
   const { colors } = useTheme();

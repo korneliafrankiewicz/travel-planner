@@ -2,8 +2,6 @@ import type { FastifyInstance } from 'fastify';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
-// A `fetch` that sends the request to the server in memory and turns its answer into the answer
-// of a real HTTP call. No network port is opened.
 export const inMemoryFetch =
   (app: FastifyInstance, remoteAddress?: string): typeof fetch =>
   async (input, init) => {

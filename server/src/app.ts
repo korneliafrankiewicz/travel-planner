@@ -3,7 +3,8 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyInstance } from 'fastify';
 
-import { createSessionGuard, registerAuthRoutes } from './auth/routes.js';
+import { registerAuthRoutes } from './auth/routes.js';
+import { createSessionGuard } from './auth/sessionGuard.js';
 import { createAuthService, type AuthService } from './auth/service.js';
 import type { Config } from './config.js';
 import type { Database } from './db/database.js';
@@ -13,24 +14,19 @@ import { registerTripsRoutes } from './trips/routes.js';
 import { createTripsService } from './trips/service.js';
 
 const MAX_BODY_BYTES = 10 * 1024;
-// A request limit for everything; the routes that matter most have stricter ones.
 const GLOBAL_LIMIT = { max: 100, timeWindow: '1 minute' };
 
 export type AppOptions = {
   config: Config;
   db: Database;
-  // Without one, development uses the console mailer.
   mailer?: Mailer;
-  // The clock, so tests can move time.
   now?: () => Date;
-  // Tests turn the log off.
   logger?: boolean;
-  // Where the log goes instead of the standard output; tests use it to look at what is logged.
   logStream?: { write: (line: string) => void };
 };
 
-// The server and the account rules it uses. A plain object, because a Fastify instance has a
-// `then` method: returning one from an async function would unwrap it and lose anything added.
+// A plain object: a Fastify instance has a `then` method, so returning one from an async function
+// would unwrap it.
 export type BuiltApp = { app: FastifyInstance; auth: AuthService };
 
 const codeForStatus = (statusCode: number): ErrorCode => {
@@ -46,7 +42,6 @@ const codeForStatus = (statusCode: number): ErrorCode => {
   }
 };
 
-// Builds the server without starting it, so tests can call it directly.
 export const buildApp = async ({
   config,
   db,
@@ -56,8 +51,7 @@ export const buildApp = async ({
   logStream,
 }: AppOptions): Promise<BuiltApp> => {
   const app = Fastify({
-    // The log never contains credentials: the headers that carry them are removed, and request
-    // bodies (which hold passwords) are not logged at all.
+    // Credential headers are removed and request bodies (passwords) are never logged.
     logger: logger
       ? {
           level: config.LOG_LEVEL,
@@ -71,7 +65,6 @@ export const buildApp = async ({
 
   await app.register(helmet);
   await app.register(cors, {
-    // Phones and simulators do not use CORS. Only the listed web origins may call the API.
     origin: config.CORS_ORIGINS.length > 0 ? config.CORS_ORIGINS : false,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
@@ -92,8 +85,6 @@ export const buildApp = async ({
       return reply.code(error.statusCode).send(toErrorBody(error));
     }
     const statusCode = (error as { statusCode?: number }).statusCode;
-    // Problems with the request itself that Fastify and its plugins found (invalid JSON, a body
-    // that is too large, too many requests).
     if (statusCode !== undefined && statusCode >= 400 && statusCode < 500) {
       const message =
         statusCode === 429
@@ -124,7 +115,6 @@ export const buildApp = async ({
   registerAuthRoutes(app, auth);
   registerTripsRoutes(app, createTripsService({ db, now }), createSessionGuard(auth));
 
-  // For load balancers: is the server up, and can it reach its database?
   app.get('/health', { config: { rateLimit: false } }, async (_request, reply) => {
     try {
       await db.query('SELECT 1');

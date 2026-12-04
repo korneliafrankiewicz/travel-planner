@@ -12,9 +12,7 @@ type MessageDialogProps = {
   onClose: () => void;
 };
 
-// Themed dialog that tells the person something and has one button. Used instead of
-// `Alert.alert`, which does nothing on web and cannot follow the app theme. For a question with
-// two answers see `ConfirmDialog`.
+// Used instead of `Alert.alert`, which does nothing on web.
 export const MessageDialog = ({
   visible,
   title,
@@ -27,7 +25,6 @@ export const MessageDialog = ({
   return (
     <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
       <View style={styles.container}>
-        {/* Tapping next to the dialog closes it, like the button does. */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={closeLabel}

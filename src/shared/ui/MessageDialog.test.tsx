@@ -50,8 +50,7 @@ describe('MessageDialog', () => {
     const user = userEvent.setup();
     await renderDialog();
 
-    // The area around the dialog is hidden from screen readers while the dialog is open (the
-    // dialog is modal), so it is looked up with `hidden`. It is the first of the two.
+    // Hidden from screen readers while the dialog is open (it is modal), so it needs `hidden`.
     const [area, button] = screen.getAllByRole('button', { name: 'OK', hidden: true });
     expect(area).not.toBe(button);
     await user.press(area!);

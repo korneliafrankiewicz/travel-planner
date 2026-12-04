@@ -41,7 +41,6 @@ const renderForm = (options: { keepDate?: string | null; values?: Partial<StopFo
 };
 
 beforeEach(() => {
-  // "Today" is 14 December 2026, in the middle of the trip.
   jest.useFakeTimers({ now: new Date(2026, 11, 14, 12, 0), advanceTimers: true });
   mockBack.mockClear();
   mockReplace.mockClear();

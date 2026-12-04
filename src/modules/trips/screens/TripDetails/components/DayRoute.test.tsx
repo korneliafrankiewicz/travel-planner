@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 
-import type { Stop } from '../../TripList/schema/stopSchema';
+import type { Stop } from '../../../schema/stopSchema';
 import { DayRoute } from './DayRoute';
 
 const lisbon = { latitude: 38.7223, longitude: -9.1393 };
@@ -48,7 +48,6 @@ describe('DayRoute', () => {
     await renderWithProviders(<DayRoute stops={day} />);
 
     expect(screen.getByText('Show route on map')).toBeVisible();
-    // Hotel → Belém is 7.5 km and Belém → Sintra 18.5 km in a straight line.
     expect(screen.getByText('3 stops · 26 km')).toBeVisible();
     expect(toggle(/Show route on map/)).toBeCollapsed();
     expect(screen.queryByTestId('map-view')).toBeNull();
@@ -79,7 +78,6 @@ describe('DayRoute', () => {
 
     await user.press(toggle(/Show route on map/));
 
-    // Once on the map next to the line, once in the list under it.
     expect(screen.getAllByText('7.5 km')).toHaveLength(2);
     expect(screen.getAllByText('18.5 km')).toHaveLength(2);
     expect(screen.getByText('1. Hotel → 2. Belém Tower')).toBeVisible();
@@ -106,7 +104,6 @@ describe('DayRoute', () => {
 
     expect(screen.queryByRole('button', { name: 'pin: Lunch' })).toBeNull();
     expect(screen.getByText('1. Hotel → 2. Sintra')).toBeVisible();
-    // Hotel → Sintra is 23 km in a straight line.
     expect(screen.getByText('2 stops · 23 km')).toBeVisible();
   });
 

@@ -13,8 +13,6 @@ import { PinPad } from '../../components/PinPad';
 import { useBiometricUnlock } from './hooks/useBiometricUnlock';
 import { useUnlockPin } from './hooks/useUnlockPin';
 
-// Shown when the app opens and a PIN is set. There is no back button: the only ways on are the
-// right PIN or a log in with the password.
 const UnlockPin = () => {
   const { t } = useTranslation('auth');
   const { colors } = useTheme();
@@ -92,7 +90,6 @@ const styles = StyleSheet.create({
   links: {
     alignItems: 'center',
     gap: spacing.lg,
-    // Extra room above the links, on top of the gap between the parts of the screen.
     marginTop: spacing.xl,
   },
   linkLabel: {

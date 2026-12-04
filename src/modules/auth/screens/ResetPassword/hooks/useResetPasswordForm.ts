@@ -9,11 +9,9 @@ import {
   type ResetPasswordValues,
 } from '../../../schema/authSchemas';
 
-// The form for choosing a new password with the token from the link in the reset email.
 export const useResetPasswordForm = (token: string) => {
   const [values, setValues] = useState<ResetPasswordValues>(emptyResetPasswordValues);
   const [submitted, setSubmitted] = useState(false);
-  // True once the server accepted the new password.
   const [done, setDone] = useState(false);
   const { submitting, errorKey, run, clearError } = useAuthSubmit();
 

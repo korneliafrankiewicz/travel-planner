@@ -3,8 +3,8 @@ import { screen, userEvent } from '@testing-library/react-native';
 import { resetRouter, router, setParams } from '@/test-utils/expoRouterMock';
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 
-import { useStopsStore } from '../TripList/store/stopsStore';
-import { useTripsStore, type Trip } from '../TripList/store/tripsStore';
+import { useStopsStore } from '../../store/stopsStore';
+import { useTripsStore, type Trip } from '../../store/tripsStore';
 import NewStop from './NewStop';
 
 jest.mock('expo-router', () => jest.requireActual('@/test-utils/expoRouterMock').expoRouterModule);
@@ -21,7 +21,6 @@ const lisbon: Trip = {
 const TITLE_PLACEHOLDER = 'e.g. Dinner at Time Out Market';
 
 beforeEach(() => {
-  // "Today" is 20 November 2026, before the trip.
   jest.useFakeTimers({ now: new Date(2026, 10, 20, 12, 0), advanceTimers: true });
   resetRouter();
   setParams({ id: 'lisbon' });

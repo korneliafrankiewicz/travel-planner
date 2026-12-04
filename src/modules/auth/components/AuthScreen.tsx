@@ -10,18 +10,12 @@ import { IconButton } from '@/shared/ui/IconButton';
 type AuthScreenProps = {
   title: string;
   subtitle?: string;
-  // Shows a back button. The first screen of the flow (Welcome) has none.
   showBack?: boolean;
-  // More space between the title, the subtitle and the content. Used by the PIN screens, where
-  // the keypad would otherwise sit too close to the text above it.
   spacious?: boolean;
-  // Centers the title and the subtitle.
   centered?: boolean;
   children: ReactNode;
 };
 
-// The layout the log in, sign up and password reset screens share: a back button, a title and a
-// form that moves up out of the keyboard's way.
 export const AuthScreen = ({
   title,
   subtitle,

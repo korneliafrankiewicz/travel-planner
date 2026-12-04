@@ -7,7 +7,6 @@ import { PinPad } from './PinPad';
 
 const onComplete = jest.fn();
 
-// The pad does not keep the digits itself, so the test keeps them like a screen does.
 const Harness = ({ disabled = false }: { disabled?: boolean }) => {
   const [value, setValue] = useState('');
   return <PinPad value={value} onChange={setValue} onComplete={onComplete} disabled={disabled} />;

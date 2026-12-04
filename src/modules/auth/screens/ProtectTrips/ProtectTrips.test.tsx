@@ -60,7 +60,6 @@ describe('Protect your trips', () => {
     await renderWithProviders(<ProtectTrips />);
     expect(usePinStore.getState().pinOffered).toBe(true);
 
-    // The Set PIN screen finishes and closes back to this one.
     await act(async () => {
       await usePinStore.getState().setPin('123456');
     });

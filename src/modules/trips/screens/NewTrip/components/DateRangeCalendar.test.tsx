@@ -23,7 +23,6 @@ const renderCalendar = (props: Props = {}, language: 'en' | 'pl' = 'en') => {
   };
 };
 
-// Days are buttons named with their full date, e.g. "Friday, November 20, 2026".
 const day = (month: string, dayOfMonth: number, year = 2026) =>
   screen.getByRole('button', {
     name: new RegExp(`${month} ${dayOfMonth}, ${year}$`),
@@ -116,7 +115,6 @@ describe('DateRangeCalendar', () => {
 
     it('lets a trip that already started show its earlier start month (editing)', async () => {
       const user = userEvent.setup();
-      // The trip started in October; today is 20 November.
       await renderCalendar({ startDate: '2026-10-05', endDate: '2026-10-08' }).ready;
 
       expect(screen.getByText('October 2026')).toBeVisible();

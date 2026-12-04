@@ -95,7 +95,6 @@ const styles = StyleSheet.create({
   separator: {
     height: spacing.md,
   },
-  // Sits below the list in the normal layout flow, so it never overlaps the tab bar or the cards.
   footer: {
     alignItems: 'center',
     paddingBottom: spacing.sm,

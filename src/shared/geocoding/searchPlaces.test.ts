@@ -36,7 +36,6 @@ describe('searchPlaces', () => {
         id: 'W24341353',
         name: 'Tower of Belém',
         details: 'Avenida de Brasília, Lisbon, Portugal',
-        // The service sends longitude first.
         coordinates: { latitude: 38.691586, longitude: -9.2159288 },
       },
     ]);

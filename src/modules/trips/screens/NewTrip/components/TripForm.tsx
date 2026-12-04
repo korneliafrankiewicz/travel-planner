@@ -23,7 +23,6 @@ type TripFormProps = {
   form: TripFormState;
 };
 
-// Full-screen form used by both the "new trip" and the "edit trip" screens.
 export const TripForm = ({ title, submitLabel, form }: TripFormProps) => {
   const { t } = useTranslation('trips');
   const { colors } = useTheme();

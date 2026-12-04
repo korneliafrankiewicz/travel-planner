@@ -8,7 +8,6 @@ import { emptySignUpValues, validateSignUp, type SignUpValues } from '../../../s
 export const useSignUpForm = () => {
   const signUp = useSessionStore((state) => state.signUp);
   const [values, setValues] = useState<SignUpValues>(emptySignUpValues);
-  // Errors only show after the first attempt, so the form does not start out red.
   const [submitted, setSubmitted] = useState(false);
   const { submitting, errorKey, run, clearError } = useAuthSubmit();
 
@@ -20,7 +19,6 @@ export const useSignUpForm = () => {
     clearError();
   };
 
-  // On success the session changes and the navigation moves the user into the app.
   const submit = () => {
     setSubmitted(true);
     if (validation.success) {

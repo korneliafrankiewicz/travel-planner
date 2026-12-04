@@ -6,7 +6,6 @@ import { radius, spacing, typography, useTheme } from '@/shared/theme';
 
 const ACCESSORY_WIDTH = 56;
 
-// What a ref to the field's input points at, e.g. to move the focus to it.
 export type TextInputInstance = ComponentRef<typeof TextInput>;
 
 type FormFieldProps = {
@@ -16,25 +15,19 @@ type FormFieldProps = {
   placeholder?: string;
   error?: string;
   optional?: boolean;
-  // Leaves out the visible label (it stays as the accessibility label), for fields that sit in
-  // a layout of their own, such as a search box over a map.
   hideLabel?: boolean;
   multiline?: boolean;
   autoCapitalize?: TextInputProps['autoCapitalize'];
   autoCorrect?: boolean;
   keyboardType?: TextInputProps['keyboardType'];
   maxLength?: number;
-  // Hides what is typed, for passwords.
   secureTextEntry?: boolean;
-  // Tell the system what the field holds, so password managers and autofill can help.
   autoComplete?: TextInputProps['autoComplete'];
   textContentType?: TextInputProps['textContentType'];
   returnKeyType?: TextInputProps['returnKeyType'];
   onSubmitEditing?: () => void;
-  // Lets the screen move the focus to this field, e.g. from the previous one.
   inputRef?: Ref<TextInputInstance>;
   editable?: boolean;
-  // A control shown inside the field at its end, e.g. a "show password" button.
   accessory?: ReactNode;
 };
 

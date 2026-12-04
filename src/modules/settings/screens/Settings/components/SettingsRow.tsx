@@ -7,21 +7,15 @@ const DISABLED_OPACITY = 0.7;
 
 type SettingsRowProps = {
   title: string;
-  // Text shown at the end of the row, and read out as the accessibility hint.
   hint?: string;
-  // Control shown at the end of the row, e.g. a switch.
   trailing?: ReactNode;
   destructive?: boolean;
   disabled?: boolean;
-  // Makes the row a button, or a switch with `accessibilityRole="switch"`. Without it the row
-  // only shows information.
   onPress?: () => void;
   accessibilityRole?: 'button' | 'switch';
-  // Only for `accessibilityRole="switch"`.
   checked?: boolean;
 };
 
-// A single-line settings row. Placeholder rows are `disabled` until their feature exists.
 export const SettingsRow = ({
   title,
   hint,

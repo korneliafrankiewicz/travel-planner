@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 
-import { parseBody } from '../auth/routes.js';
+import { parseBody } from '../validation.js';
 import {
   deleteQuerySchema,
   idSchema,
@@ -11,7 +11,6 @@ import {
 } from './schemas.js';
 import type { TripsService } from './service.js';
 
-// Limits per client address and per minute.
 const limits = {
   write: { max: 120, timeWindow: '1 minute' },
   sync: { max: 30, timeWindow: '1 minute' },

@@ -1,10 +1,5 @@
-// The app and the server are two programs written separately. This test is what makes sure they
-// agree: it runs the app's REAL auth service (src/shared/auth/httpAuthService.ts) against the
-// REAL server code, and it checks that the rules the app uses for forms are the same as the ones
-// the server enforces. If one side changes and the other does not, this test fails.
-//
-// No network port is opened: the app's `fetch` is replaced by a function that hands each request
-// to the server in memory.
+// Runs the app's REAL auth service (src/shared/auth/httpAuthService.ts) against the REAL server code and
+// checks that the app's form rules match the server's. If one side changes alone, this test fails.
 
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -204,10 +199,7 @@ describe('the app\'s service against the server', () => {
   });
 });
 
-// ---------------------------------------------------------------------------------------------
-// The app checks a form before sending it, and the server checks it again. If the app were
-// stricter, it would refuse something the server accepts; if it were looser, it would send a form
-// that is bound to fail. These tests give both the same input and compare the verdicts.
+// The same input goes to the app's form check and the server's; the verdicts must match.
 
 const repeat = (character: string, count: number) => character.repeat(count);
 
@@ -228,8 +220,8 @@ const emails = [
   'a@@b.com',
   '',
   '   ',
-  `${repeat('a', 242)}@example.com`, // 254 characters
-  `${repeat('a', 243)}@example.com`, // 255 characters
+  `${repeat('a', 242)}@example.com`,
+  `${repeat('a', 243)}@example.com`,
 ];
 
 const names = [
@@ -249,27 +241,26 @@ const passwords = [
   'Secret123',
   'secret123',
   'SECRET123',
-  'Abcdefg1', // 8 characters
-  'Abcdef1', // 7 characters
-  'abcdefgh', // no number
-  '12345678', // no letter
-  '!!!!!!!1', // no letter
-  'żółćżółć1', // no English letter
+  'Abcdefg1',
+  'Abcdef1',
+  'abcdefgh',
+  '12345678',
+  '!!!!!!!1',
+  'żółćżółć1',
   'пароль12345',
   'パスワード1234',
   ' Secret 123 ',
   'Secret123 ',
   'pass word 1',
   '        1a',
-  `a1${repeat('x', 126)}`, // 128 characters
-  `a1${repeat('x', 127)}`, // 129 characters
-  `${repeat('a', 127)}1`, // 128
-  `${repeat('a', 128)}1`, // 129
+  `a1${repeat('x', 126)}`,
+  `a1${repeat('x', 127)}`,
+  `${repeat('a', 127)}1`,
+  `${repeat('a', 128)}1`,
   '',
 ];
 
-// Makes an address that belongs to one test case only, without becoming longer than the longest
-// address that is allowed (254 characters).
+// An address unique to one test case, within the 254-character limit.
 const MAX_EMAIL_LENGTH = 254;
 const uniqueEmail = (index: number, email: string): string => {
   const [local = '', domain = ''] = email.split('@');
@@ -288,7 +279,6 @@ describe('the rules for a form are the same in the app and on the server', () =>
 
     expect(app.success).toBe(server.success);
     if (app.success && server.success) {
-      // The address is cleaned in the same way, so the same account is meant.
       expect(app.data.email).toBe(server.data.email);
     }
   });
@@ -309,7 +299,6 @@ describe('the rules for a form are the same in the app and on the server', () =>
 
     expect(app.success).toBe(server.success);
     if (app.success && server.success) {
-      // A password is never changed, not even trimmed.
       expect(app.data.password).toBe(server.data.password);
     }
   });
@@ -349,9 +338,8 @@ describe('the rules for a form are the same in the app and on the server', () =>
   });
 
   it('a form that the app accepts is never refused by the real server', async () => {
-    // The strongest form of the agreement: everything the app lets through can really be
-    // registered. Each sign-up comes from its own client address, so the limit on requests is not
-    // what is being tested.
+    // Everything the app lets through can really be registered. Each sign-up uses its own client
+    // address, so the request limit is not what is being tested.
     const accepted = emails.flatMap((email) =>
       passwords.flatMap((password) => {
         const result = appSignUp({ name: 'Anna', email, password });
@@ -365,7 +353,6 @@ describe('the rules for a form are the same in the app and on the server', () =>
         baseUrl: ORIGIN,
         fetch: inMemoryFetch(t.app, `10.1.${Math.floor(index / 250)}.${(index % 250) + 1}`),
       });
-      // A different account each time, so "email taken" is not a reason for a refusal.
       const email = uniqueEmail(index, form.email);
 
       const failure = await failureOf(client.signUp({ name: form.name, email, password: form.password }));

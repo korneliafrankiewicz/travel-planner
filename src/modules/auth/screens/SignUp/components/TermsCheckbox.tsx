@@ -12,7 +12,6 @@ type TermsCheckboxProps = {
   error?: string;
 };
 
-// A checkbox with its label, for accepting the terms.
 export const TermsCheckbox = ({ label, checked, onChange, error }: TermsCheckboxProps) => {
   const { colors } = useTheme();
 

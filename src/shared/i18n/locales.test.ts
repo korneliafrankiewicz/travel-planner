@@ -19,7 +19,6 @@ const namespaces = {
 
 type Tree = { [key: string]: string | Tree };
 
-// "stop.errors.titleRequired" -> "Enter a title"
 const flatten = (tree: Tree, prefix = ''): Record<string, string> =>
   Object.entries(tree).reduce<Record<string, string>>((flat, [key, value]) => {
     const path = prefix === '' ? key : `${prefix}.${key}`;
@@ -74,7 +73,6 @@ describe.each(Object.entries(namespaces))('%s translations', (_name, { en, pl })
 
   it('uses the same {{placeholders}} in both languages', () => {
     for (const [key, text] of Object.entries(polish)) {
-      // An extra Polish plural form is compared with the English "other" form.
       const englishText = english[key] ?? english[`${key.replace(PLURAL_SUFFIX, '')}_other`];
       expect([key, placeholdersOf(text)]).toEqual([key, placeholdersOf(englishText)]);
     }

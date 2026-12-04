@@ -12,8 +12,6 @@ import { PillButton } from '@/shared/ui/PillButton';
 const ICON_CIRCLE = 88;
 const ICON_SIZE = 40;
 
-// Offered once, right after sign up: "Protect your trips" with a button to set a PIN and a link to
-// skip. The PIN can still be turned on later in Settings > Security.
 const ProtectTrips = () => {
   const { t } = useTranslation('auth');
   const { colors } = useTheme();

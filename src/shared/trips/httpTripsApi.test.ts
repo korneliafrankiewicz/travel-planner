@@ -32,7 +32,6 @@ const stop: RemoteStop = {
 const { id: _tripId, deleted: _tripDeleted, ...tripPayload } = trip;
 const { id: _stopId, deleted: _stopDeleted, ...stopPayload } = stop;
 
-// Only what the client reads of an answer: its status and its text.
 type Answer = { status: number; text: () => Promise<string> };
 const answer = (status: number, body?: unknown): Answer => ({
   status,

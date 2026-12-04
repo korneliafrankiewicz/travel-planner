@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next';
 
 import { radius, spacing, typography, useTheme } from '@/shared/theme';
 
-import { useStopsStore } from '../../TripList/store/stopsStore';
-import type { Trip } from '../../TripList/store/tripsStore';
-import { parseLocalDate, toIsoDate } from '../../TripList/utils/tripDates';
+import { useStopsStore } from '../../../store/stopsStore';
+import type { Trip } from '../../../store/tripsStore';
+import { parseLocalDate, toIsoDate } from '@/shared/utils/date';
 import { buildItinerary, findOverlappingStopIds } from '../utils/itinerary';
 import { DayRoute } from './DayRoute';
 import { StopCard } from './StopCard';
@@ -19,7 +19,6 @@ type ItinerarySectionProps = {
   trip: Trip;
 };
 
-// The trip day by day, with the stops planned for each day.
 export const ItinerarySection = ({ trip }: ItinerarySectionProps) => {
   const { t, i18n } = useTranslation('trips');
   const { colors } = useTheme();
@@ -42,7 +41,6 @@ export const ItinerarySection = ({ trip }: ItinerarySectionProps) => {
       </Text>
 
       {days.map((day) => {
-        // Stops can only be planned for today or later, and only on days of the trip.
         const canAddStop = day.dayNumber !== null && day.date >= today;
         const overlapping = findOverlappingStopIds(day.stops);
 

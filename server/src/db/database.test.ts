@@ -27,7 +27,6 @@ describe('createPgliteDatabase', () => {
   });
 
   it('creates the folders above the database folder when they are missing, as on a fresh checkout', async () => {
-    // Neither `.data` nor `pglite` exists yet.
     const directory = join(root, '.data', 'pglite');
 
     const db = await createPgliteDatabase(directory);

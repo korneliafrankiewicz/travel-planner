@@ -6,8 +6,6 @@ type FormMessageProps = {
   message: string;
 };
 
-// An error that belongs to the whole form (wrong password, no connection), not to one field.
-// Screen readers announce it as soon as it appears.
 export const FormMessage = ({ message }: FormMessageProps) => {
   const { colors } = useTheme();
 

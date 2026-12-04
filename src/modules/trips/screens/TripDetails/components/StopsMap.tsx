@@ -9,8 +9,6 @@ import type { StopsMapProps } from './StopsMap.types';
 
 const MAP_HEIGHT = 280;
 
-// Native map with one pin per stop that has a place. The web build uses StopsMap.web.tsx,
-// because react-native-maps has no web support.
 export const StopsMap = ({ markers, onMarkerPress }: StopsMapProps) => {
   const { t } = useTranslation('trips');
   const { colors, scheme } = useTheme();

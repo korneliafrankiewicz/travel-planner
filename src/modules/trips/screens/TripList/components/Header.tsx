@@ -2,8 +2,8 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useProfileIdentity } from '@/modules/profile/screens/Profile/hooks/useProfileIdentity';
-import { getInitials } from '@/modules/profile/screens/Profile/utils/getInitials';
+import { useProfileIdentity } from '@/shared/auth/useProfileIdentity';
+import { getInitials } from '@/shared/utils/getInitials';
 import { typography, useTheme } from '@/shared/theme';
 import { Avatar } from '@/shared/ui/Avatar';
 

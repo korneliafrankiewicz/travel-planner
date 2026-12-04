@@ -11,7 +11,7 @@ import { PillButton } from '@/shared/ui/PillButton';
 import { AuthScreen } from '../../components/AuthScreen';
 import { AuthSwitchPrompt } from '../../components/AuthSwitchPrompt';
 import { FormMessage } from '../../components/FormMessage';
-import { PasswordField } from '../../components/PasswordField';
+import { PasswordField } from '../../../../shared/ui/PasswordField';
 import { PasswordStrengthMeter } from '../../components/PasswordStrengthMeter';
 import { useResetPasswordForm } from './hooks/useResetPasswordForm';
 
@@ -33,7 +33,6 @@ const StatusIcon = ({ symbol }: StatusIconProps) => {
   );
 };
 
-// Opened by the link in the password reset email (`.../reset-password?token=...`).
 const ResetPassword = () => {
   const { t } = useTranslation('auth');
   const { colors } = useTheme();
@@ -48,7 +47,6 @@ const ResetPassword = () => {
   const requestNewLink = () => router.replace('/forgot-password');
   const logIn = () => router.replace('/login');
 
-  // The link was opened without its token (cut short in an email, or typed by hand).
   if (token === '') {
     return (
       <AuthScreen title={t('resetPassword.invalidTitle')}>

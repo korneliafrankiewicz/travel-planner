@@ -6,7 +6,6 @@ import { getBiometricStatus } from '@/shared/auth/biometrics';
 import type { LockAfter } from '@/shared/auth/pinLockAfter';
 import { usePinStatus, usePinStore } from '@/shared/auth/pinStore';
 
-// A reason why a switch could not do what it was asked to. The screen shows it in a dialog.
 export type SecurityDialogKey =
   | 'pinUnavailable'
   | 'biometricNeedsPin'
@@ -18,12 +17,9 @@ export type SecurityDialogKey =
 
 export type SecurityDialog = {
   key: SecurityDialogKey;
-  // The system's own word for what went wrong, for `biometricFailed`.
   code?: string;
 };
 
-// What the Security section of Settings does. The PIN and the biometric switches only show the
-// state; tapping one starts the change, or explains why it cannot happen.
 export const useSecuritySettings = () => {
   const router = useRouter();
   const { t } = useTranslation('auth');
@@ -41,7 +37,6 @@ export const useSecuritySettings = () => {
 
   const pinOn = pinStatus === 'set';
 
-  // Turning the lock on or off is a flow of its own: a new PIN twice, or the current PIN.
   const togglePin = () => {
     if (!pinSupported) {
       setDialog({ key: 'pinUnavailable' });
@@ -58,7 +53,6 @@ export const useSecuritySettings = () => {
     }
     busy.current = true;
     try {
-      // Turning it off needs nothing from the device, so it always works.
       if (biometricEnabled) {
         await disableBiometric();
         return;
@@ -77,7 +71,6 @@ export const useSecuritySettings = () => {
         setDialog({ key: status === 'noHardware' ? 'biometricNoHardware' : 'biometricNotEnrolled' });
         return;
       }
-      // The system asks the person to pass once, so it is known that it works.
       const result = await enableBiometric({
         message: t('pin.biometric.enablePrompt'),
         cancelLabel: t('pin.biometric.cancel'),

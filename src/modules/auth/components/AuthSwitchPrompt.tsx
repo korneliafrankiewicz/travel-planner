@@ -3,15 +3,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { spacing, typography, useTheme } from '@/shared/theme';
 
 type AuthSwitchPromptProps = {
-  // "No account yet?"
   question: string;
-  // "Create one"
   action: string;
   onPress: () => void;
 };
 
-// A question with a link, that takes the user to the other screen of the pair
-// (log in and sign up).
 export const AuthSwitchPrompt = ({ question, action, onPress }: AuthSwitchPromptProps) => {
   const { colors } = useTheme();
 

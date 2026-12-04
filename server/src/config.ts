@@ -1,8 +1,5 @@
 import { z } from 'zod';
 
-// Everything the server reads from the environment, checked once at start-up. A wrong value
-// stops the server with a clear message instead of failing later.
-
 const MIN_PRODUCTION_SCRYPT_N = 2 ** 17;
 const MIN_SCRYPT_N = 2 ** 14;
 
@@ -90,8 +87,7 @@ export class ConfigError extends Error {
   }
 }
 
-// Reads and checks the environment. Throws a ConfigError that lists every problem; it never
-// includes the value of a setting, because some (a database URL) contain a password.
+// Never includes a setting's value: some (a database URL) contain a password.
 export const loadConfig = (env: Record<string, string | undefined> = process.env): Config => {
   const result = envSchema.safeParse(env);
   if (!result.success) {

@@ -6,18 +6,13 @@ import {
   type TripsApiErrorCode,
 } from './types';
 
-// The trips API that talks to the back end in `server/` (see docs/api.md). Every answer is checked
-// before it is used. A token is only ever sent in the Authorization header of a request to the
-// configured address, and is never logged or put in a URL.
+// A token is only sent in the Authorization header to the configured address, and is never logged or put in a URL.
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
 type HttpTripsApiOptions = {
-  // The address of the server, without a trailing slash (see `resolveApiTarget`).
   baseUrl: string;
-  // Replaces `fetch`; tests use it.
   fetch?: typeof fetch;
-  // How long to wait for an answer before giving up.
   timeoutMs?: number;
 };
 
@@ -55,7 +50,6 @@ const changesAnswer = z.object({
   syncedAt: z.string(),
 });
 
-// The codes of the server that the app tells apart. Anything else is "unknown".
 const knownCodes: readonly TripsApiErrorCode[] = [
   'invalidSession',
   'validation',
@@ -85,8 +79,6 @@ export const createHttpTripsApi = ({
 }: HttpTripsApiOptions): TripsApi => {
   const send: typeof fetch = fetchOverride ?? ((input, init) => globalThis.fetch(input, init));
 
-  // Sends a request and gives back the checked body of the answer. Every call of this API answers
-  // 200; anything else is a failure.
   const request = async <Schema extends z.ZodType>(
     method: Method,
     path: string,
@@ -114,7 +106,6 @@ export const createHttpTripsApi = ({
       status = response.status;
       text = await response.text();
     } catch {
-      // No connection, a refused connection, or no answer in time.
       throw new TripsApiError('network');
     } finally {
       clearTimeout(timer);
@@ -131,7 +122,6 @@ export const createHttpTripsApi = ({
     if (status !== 200) {
       throw new TripsApiError(codeFor(status, parsedBody));
     }
-    // An answer in another shape is a mistake of the server (or something in between).
     const result = schema.safeParse(parsedBody);
     if (!result.success) {
       throw new TripsApiError('unknown');

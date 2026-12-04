@@ -9,7 +9,6 @@ import { SettingsRow } from './SettingsRow';
 import { SettingsSection } from './SettingsSection';
 import { SettingsSwitchRow } from './SettingsSwitchRow';
 
-// The Security part of Settings: the PIN lock and biometric unlock switches and Change PIN.
 export const SecuritySection = () => {
   const { t } = useTranslation('settings');
   const {
@@ -66,7 +65,6 @@ export const SecuritySection = () => {
         };
     }
   };
-  // Nothing to say while the dialog is closed.
   const copy = dialog === null ? { title: '', message: '' } : dialogCopy(dialog);
 
   // The dialog is outside the section: the section puts a divider before each of its children.

@@ -10,7 +10,6 @@ import { PinPad } from '../../components/PinPad';
 import { useSetPinFlow } from './hooks/useSetPinFlow';
 import { parseMode } from './utils/pinFlow';
 
-// Set, change or remove the PIN, depending on `?mode=`. Opened from Settings > Security.
 const SetPin = () => {
   const { t } = useTranslation('auth');
   const { mode } = useLocalSearchParams<{ mode?: string }>();

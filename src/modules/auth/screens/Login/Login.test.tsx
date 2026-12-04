@@ -29,7 +29,6 @@ beforeEach(() => {
   resetAuth();
 });
 
-// Renders the screen and gives back a user, and a way to fill in the form.
 const renderLogin = async (language: 'en' | 'pl' = 'en') => {
   const user = userEvent.setup();
   await renderWithProviders(<Login />, { language });

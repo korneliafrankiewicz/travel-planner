@@ -126,8 +126,6 @@ export const auth: Translations<typeof en> = {
     },
     password: {
       label: 'Hasło',
-      show: 'Pokaż hasło',
-      hide: 'Ukryj hasło',
     },
     confirmPassword: {
       label: 'Powtórz hasło',

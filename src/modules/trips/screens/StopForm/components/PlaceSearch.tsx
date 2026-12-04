@@ -9,15 +9,11 @@ import { FormField } from '@/shared/ui/FormField';
 import { usePlaceSearch } from '../hooks/usePlaceSearch';
 
 type PlaceSearchProps = {
-  // Results near this point are ranked higher.
   near: PlaceCoordinates | null;
-  // Leaves out the visible label of the field, e.g. when it sits over a map.
   hideLabel?: boolean;
   onSelect: (place: PlaceResult) => void;
 };
 
-// A search field with a list of matching places under it. Choosing one calls `onSelect` and
-// clears the field, so the list does not stay open after the choice.
 export const PlaceSearch = ({ near, hideLabel = false, onSelect }: PlaceSearchProps) => {
   const { t, i18n } = useTranslation('trips');
   const { colors } = useTheme();

@@ -1,11 +1,3 @@
-// Which back end the app talks to. It is chosen by one setting, `EXPO_PUBLIC_API_URL`, put in a
-// `.env.local` file (see `env.example`):
-//
-//   not set        the stand-in service that runs inside the app (no server needed)
-//   "auto"         development only: the server on the computer that runs the Expo dev server,
-//                  port 3000. Works on a phone, because the computer's address is read from Expo
-//   an https URL   that server. A plain http URL is only accepted in development
-//
 // Anything with the `EXPO_PUBLIC_` prefix is visible in the built app, so it must be an address
 // and never a secret.
 
@@ -19,18 +11,14 @@ export class ApiConfigError extends Error {
 }
 
 export const AUTO = 'auto';
-// The port the back end listens on by default.
 export const DEV_SERVER_PORT = 3000;
 
 type ResolveOptions = {
-  // The value of `process.env.EXPO_PUBLIC_API_URL`.
   configured: string | undefined;
-  // `Constants.expoConfig.hostUri`: where the Expo dev server is, like "192.168.1.20:8081".
   hostUri: string | undefined;
   isDev: boolean;
 };
 
-// "192.168.1.20:8081" -> "192.168.1.20"; "[fe80::1]:8081" -> "[fe80::1]"; "localhost" -> "localhost"
 const hostOf = (hostUri: string): string | null => {
   const text = hostUri.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').split('/')[0] ?? '';
   const host = text.startsWith('[') ? text.slice(0, text.indexOf(']') + 1) : text.split(':')[0] ?? '';

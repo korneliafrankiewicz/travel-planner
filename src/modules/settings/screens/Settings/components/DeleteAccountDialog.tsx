@@ -1,7 +1,7 @@
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { PasswordField } from '@/modules/auth/components/PasswordField';
+import { PasswordField } from '@/shared/ui/PasswordField';
 import { radius, spacing, typography, useTheme } from '@/shared/theme';
 import { Spinner } from '@/shared/ui/Spinner';
 
@@ -19,8 +19,6 @@ type DeleteAccountDialogProps = {
   onCancel: () => void;
 };
 
-// Asks for the password before the account and its data are deleted for good. It looks like
-// `ConfirmDialog`, with a password field added.
 export const DeleteAccountDialog = ({
   visible,
   password,
