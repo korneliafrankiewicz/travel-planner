@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { useSessionStore } from './sessionStore';
 import {
   anna,
@@ -235,5 +237,28 @@ describe('deleteAccount', () => {
     await expect(state().deleteAccount('Secret123')).rejects.toMatchObject({ code: 'invalidSession' });
 
     expect(service.deleteAccount).not.toHaveBeenCalled();
+  });
+});
+
+describe('restore on a new install', () => {
+  it('signs out, without asking the server, when the login is left over from an earlier install', async () => {
+    await AsyncStorage.multiRemove(['installMarker', 'session']);
+    await saveToken('token-from-earlier-install');
+    service.getUser.mockResolvedValue(anna);
+
+    await state().restore();
+
+    expect(service.getUser).not.toHaveBeenCalled();
+    expect(state()).toMatchObject({ status: 'signedOut', user: null });
+    expect(await loadToken()).toBeNull();
+  });
+
+  it('keeps the login on later launches', async () => {
+    await saveToken('token-1');
+    service.getUser.mockResolvedValue(anna);
+
+    await state().restore();
+
+    expect(state().status).toBe('signedIn');
   });
 });
