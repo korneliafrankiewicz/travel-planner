@@ -11,6 +11,7 @@ const TODAY = new Date(2026, 10, 20, 15, 30);
 
 const makeTrip = (startDate: string, endDate: string, id = 'trip-1'): Trip => ({
   id,
+  updatedAt: '2026-01-01T00:00:00.000Z',
   title: 'Lisbon city break',
   destination: 'Lisbon',
   notes: '',
@@ -21,6 +22,7 @@ const makeTrip = (startDate: string, endDate: string, id = 'trip-1'): Trip => ({
 const makeStops = (tripId: string, count: number): Stop[] =>
   Array.from({ length: count }, (_, index) => ({
     id: `${tripId}-stop-${index}`,
+    updatedAt: '2026-01-01T00:00:00.000Z',
     tripId,
     date: '2026-12-13',
     type: 'attraction',

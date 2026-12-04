@@ -5,6 +5,7 @@ const trip = { startDate: '2026-12-13', endDate: '2026-12-15' };
 
 const makeStop = (override: Partial<Stop> & Pick<Stop, 'id'>): Stop => ({
   tripId: 't',
+  updatedAt: '2026-01-01T00:00:00.000Z',
   date: '2026-12-13',
   type: 'attraction',
   title: override.id,

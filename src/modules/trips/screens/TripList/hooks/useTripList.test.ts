@@ -6,6 +6,7 @@ import { useTripList } from './useTripList';
 
 const makeTrip = (id: string, startDate: string, endDate: string): Trip => ({
   id,
+  updatedAt: '2026-01-01T00:00:00.000Z',
   title: id,
   destination: '',
   notes: '',

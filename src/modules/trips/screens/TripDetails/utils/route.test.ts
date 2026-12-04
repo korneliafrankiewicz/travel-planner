@@ -59,6 +59,7 @@ describe('getMidpoint', () => {
 
 const makeStop = (id: string, coordinates: Stop['coordinates']): Stop => ({
   id,
+  updatedAt: '2026-01-01T00:00:00.000Z',
   tripId: 't',
   date: '2026-12-13',
   type: 'attraction',

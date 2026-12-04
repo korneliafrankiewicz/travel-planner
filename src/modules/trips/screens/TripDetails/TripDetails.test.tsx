@@ -15,6 +15,7 @@ jest.mock('expo-linking', () => ({ openURL: jest.fn(() => Promise.resolve(true))
 
 const lisbon: Trip = {
   id: 'lisbon',
+  updatedAt: '2026-01-01T00:00:00.000Z',
   title: 'Lisbon city break',
   destination: 'Lisbon, Portugal',
   notes: 'Book the tram tickets',
@@ -24,6 +25,7 @@ const lisbon: Trip = {
 
 const stop = (id: string, tripId: string, title = id): Stop => ({
   id,
+  updatedAt: '2026-01-01T00:00:00.000Z',
   tripId,
   date: '2026-12-13',
   type: 'meal',

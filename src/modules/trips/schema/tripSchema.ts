@@ -10,6 +10,10 @@ export const createIsoDateSchema = (error?: string) =>
 
 const isoDateSchema = createIsoDateSchema();
 
+export const NEVER_CHANGED = '1970-01-01T00:00:00.000Z';
+
+export const updatedAtSchema = z.iso.datetime().default(NEVER_CHANGED);
+
 export const tripSchema = z
   .object({
     id: z.string().min(1),
@@ -18,6 +22,7 @@ export const tripSchema = z
     notes: z.string(),
     startDate: isoDateSchema,
     endDate: isoDateSchema,
+    updatedAt: updatedAtSchema,
   })
   .refine((trip) => trip.endDate >= trip.startDate);
 

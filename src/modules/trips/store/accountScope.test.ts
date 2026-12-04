@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { bindAccountScopes } from '@/shared/auth/accountScope';
 import { flushStorage } from '@/test-utils/storeTestUtils';
 
+import { useSyncQueueStore } from '../sync/syncQueueStore';
 import { useStopsStore } from './stopsStore';
 import { useTripsStore } from './tripsStore';
 
@@ -138,5 +139,30 @@ describe('trips and stops per account', () => {
       expect(titles()).toContain('Rome');
       expect(titles()).not.toContain('Old trip');
     });
+  });
+});
+
+describe('unsent changes per account', () => {
+  it('stay with their account, and come back when it logs in again', async () => {
+    await bindAccountScopes('anna');
+    useTripsStore.getState().addTrip(trip);
+    await flushStorage();
+    expect(useSyncQueueStore.getState().entries).toHaveLength(1);
+
+    await bindAccountScopes('ben');
+    expect(useSyncQueueStore.getState().entries).toEqual([]);
+
+    await bindAccountScopes('anna');
+    expect(useSyncQueueStore.getState().entries).toHaveLength(1);
+    expect(await saved('sync.anna')).toMatchObject({ state: { entries: [{ op: 'save' }] } });
+  });
+
+  it('are not kept in memory when nobody is logged in', async () => {
+    await bindAccountScopes('anna');
+    useTripsStore.getState().addTrip(trip);
+
+    await bindAccountScopes(null);
+
+    expect(useSyncQueueStore.getState().entries).toEqual([]);
   });
 });

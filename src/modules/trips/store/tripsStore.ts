@@ -6,7 +6,8 @@ import { scopeStoreToAccount } from '@/shared/store/accountScopedStore';
 import { createSafeJsonStorage } from '@/shared/store/safeStorage';
 import { usePersistHydrated } from '@/shared/store/usePersistHydrated';
 
-import { parseStoredTrips, type Trip } from '../schema/tripSchema';
+import { useSyncQueueStore } from '../sync/syncQueueStore';
+import { NEVER_CHANGED, parseStoredTrips, type Trip } from '../schema/tripSchema';
 import { useStopsStore } from './stopsStore';
 
 export type { Trip };
@@ -34,6 +35,7 @@ const sampleTrips: Trip[] = [
     notes: '',
     startDate: '2026-12-13',
     endDate: '2026-12-15',
+    updatedAt: NEVER_CHANGED,
   },
   {
     id: 'sample-tatra',
@@ -42,6 +44,7 @@ const sampleTrips: Trip[] = [
     notes: '',
     startDate: '2026-08-14',
     endDate: '2026-08-17',
+    updatedAt: NEVER_CHANGED,
   },
 ];
 
@@ -49,23 +52,23 @@ export const useTripsStore = create<TripsState>()(
   persist(
     (set) => ({
       trips: sampleTrips,
-      // TODO: send the new trip to the backend instead of only keeping it on the device.
-      addTrip: (input) =>
+      addTrip: (input) => {
+        const id = Crypto.randomUUID();
+        const updatedAt = new Date().toISOString();
+        set((state) => ({ trips: [...state.trips, { ...input, id, updatedAt }] }));
+        useSyncQueueStore.getState().recordSave('trip', id, updatedAt);
+      },
+      updateTrip: (id, input) => {
+        const updatedAt = new Date().toISOString();
         set((state) => ({
-          trips: [
-            ...state.trips,
-            { ...input, id: Crypto.randomUUID() },
-          ],
-        })),
-      // TODO: persist the change through the backend as well.
-      updateTrip: (id, input) =>
-        set((state) => ({
-          trips: state.trips.map((trip) => (trip.id === id ? { ...trip, ...input } : trip)),
-        })),
-      // TODO: delete the trip on the backend as well.
+          trips: state.trips.map((trip) => (trip.id === id ? { ...trip, ...input, updatedAt } : trip)),
+        }));
+        useSyncQueueStore.getState().recordSave('trip', id, updatedAt);
+      },
       deleteTrip: (id) => {
         set((state) => ({ trips: state.trips.filter((trip) => trip.id !== id) }));
         useStopsStore.getState().deleteTripStops(id);
+        useSyncQueueStore.getState().recordDelete('trip', id, new Date().toISOString());
       },
       resetToSamples: () => set({ trips: sampleTrips }),
       clear: () => set({ trips: [] }),

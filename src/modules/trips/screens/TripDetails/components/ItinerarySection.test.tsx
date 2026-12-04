@@ -12,6 +12,7 @@ jest.mock('expo-router', () => jest.requireActual('@/test-utils/expoRouterMock')
 
 const trip: Trip = {
   id: 'trip-1',
+  updatedAt: '2026-01-01T00:00:00.000Z',
   title: 'Lisbon',
   destination: '',
   notes: '',
@@ -21,6 +22,7 @@ const trip: Trip = {
 
 const stop = (id: string, date: string, startTime: string, durationMin: number, title = id): Stop => ({
   id,
+  updatedAt: '2026-01-01T00:00:00.000Z',
   tripId: 'trip-1',
   date,
   type: 'attraction',
