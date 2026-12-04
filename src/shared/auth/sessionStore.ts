@@ -6,6 +6,7 @@ import { createSafeJsonStorage } from '@/shared/store/safeStorage';
 import { usePersistHydrated } from '@/shared/store/usePersistHydrated';
 
 import { bindAccountScopes } from './accountScope';
+import { forgetLoginOfEarlierInstall, SESSION_STORAGE_KEY } from './freshInstall';
 import { authService } from './authService';
 import { usePinStore } from './pinStore';
 import { clearToken, loadToken, saveToken } from './tokenStorage';
@@ -35,6 +36,7 @@ export const useSessionStore = create<SessionState>()(
       user: null,
 
       restore: async () => {
+        await forgetLoginOfEarlierInstall();
         const token = await loadToken();
         if (token === null) {
           await usePinStore.getState().removePin();
@@ -106,7 +108,7 @@ export const useSessionStore = create<SessionState>()(
       },
     }),
     {
-      name: 'session',
+      name: SESSION_STORAGE_KEY,
       version: 1,
       storage: createSafeJsonStorage<{ user: User | null }>(),
       // Only the user is saved, never the token (it lives in secure storage).

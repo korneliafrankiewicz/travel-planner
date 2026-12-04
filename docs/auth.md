@@ -165,6 +165,11 @@ It is never made where a PIN cannot be kept (the web) or when there already is a
 - **The PIN belongs to the session.** It is deleted on log out, when the saved session is no
   longer valid, and when a PIN is found without a session. If the PIN cannot be read at the
   moment it is checked, the user is logged out rather than let in.
+- **A new install starts logged out.** iOS keeps the token and the PIN (Keychain) when the app is
+  deleted, but erases the app's own storage, including the trips. On the first launch the app
+  looks for a marker it leaves in its storage (`installMarker`). With no marker **and** no saved
+  session, it is a new install, so the left-over token and PIN are deleted. An app that was only
+  updated has a saved session, so it keeps its login and just gets the marker.
 - **Web.** There is no secure storage, so the PIN is **not available**: tapping the PIN lock
   switch opens a dialog that says so.
 

@@ -27,6 +27,7 @@ export const setupSessionStoreTests = () => {
     secureStore.clear();
     await clearToken();
     await AsyncStorage.clear();
+    await AsyncStorage.setItem('installMarker', '1');
     useSessionStore.setState({ status: 'loading', user: null });
     usePinStore.setState({ status: 'unknown', locked: false, failedAttempts: 0, lockedUntil: 0 });
   });
