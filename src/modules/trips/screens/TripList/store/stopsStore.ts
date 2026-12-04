@@ -1,6 +1,8 @@
+import * as Crypto from 'expo-crypto';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { scopeStoreToAccount } from '@/shared/store/accountScopedStore';
 import { createSafeJsonStorage } from '@/shared/store/safeStorage';
 import { usePersistHydrated } from '@/shared/store/usePersistHydrated';
 
@@ -138,7 +140,7 @@ export const useStopsStore = create<StopsState>()(
       // TODO: send changes to the backend instead of only keeping them on the device.
       addStop: (tripId, input) =>
         set((state) => ({
-          stops: [...state.stops, { ...input, tripId, id: `stop-${Date.now().toString(36)}` }],
+          stops: [...state.stops, { ...input, tripId, id: Crypto.randomUUID() }],
         })),
       updateStop: (id, input) =>
         set((state) => ({
@@ -163,6 +165,13 @@ export const useStopsStore = create<StopsState>()(
     },
   ),
 );
+
+// Stops are kept per account, like trips (see `accountScope.ts`).
+scopeStoreToAccount(useStopsStore, {
+  baseName: 'stops',
+  initialState: () => ({ stops: sampleStops }),
+  emptyState: () => ({ stops: [] }),
+});
 
 // Number of stops planned for a trip.
 export const useStopCount = (tripId: string): number =>

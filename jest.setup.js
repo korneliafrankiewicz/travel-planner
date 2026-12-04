@@ -68,6 +68,7 @@ jest.mock('expo-crypto', () => {
   return {
     CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
     getRandomBytes: jest.fn((count) => new Uint8Array(nodeCrypto.randomBytes(count))),
+    randomUUID: jest.fn(() => nodeCrypto.randomUUID()),
     digestStringAsync: jest.fn(async (algorithm, data) =>
       nodeCrypto.createHash('sha256').update(data).digest('hex'),
     ),

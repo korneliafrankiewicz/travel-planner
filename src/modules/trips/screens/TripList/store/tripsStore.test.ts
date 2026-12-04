@@ -48,13 +48,10 @@ describe('addTrip', () => {
     const trips = app.trips.getState().trips;
     expect(trips).toHaveLength(3);
     expect(trips[2]).toMatchObject(input);
-    expect(trips[2].id).toMatch(/^trip-/);
+    expect(trips[2].id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
 
-  // KNOWN BUG: ids are `trip-<timestamp>`, so two trips added in the same millisecond get the
-  // same id. This test describes the intended behaviour and is expected to fail until ids are
-  // made unique (then switch to `it`).
-  it.failing('gives two trips added at once different ids', async () => {
+  it('gives two trips added at once different ids', async () => {
     const app = await launch();
     jest.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
     app.trips.getState().addTrip(input);

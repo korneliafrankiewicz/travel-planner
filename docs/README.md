@@ -35,9 +35,10 @@ together.
 - **Delete account** in Settings is built (it asks for the password; see
   [Authentication](auth.md)).
 - **Trips and stops on the server:** the back end has the tables and the API (`PUT` and `DELETE`
-  of trips and stops, and `GET /v1/sync`; see [API](api.md#trips-and-stops)). **The app does not
-  use them yet**: it still keeps trips on the device only.
-- Not done yet: the app syncing with them (offline first, an upload of the trips already on the
-  device, local data kept per account), walking or
+  of trips and stops, and `GET /v1/sync`; see [API](api.md#trips-and-stops)), and the app has a
+  client for it. **The stores do not use it yet**: trips are still only on the device, but they are
+  now kept **per account** (see [Architecture](architecture.md#trips-belong-to-an-account)).
+- Not done yet: the sync itself (offline first, a queue of changes, an upload of the trips already
+  on the device), walking or
   driving routes (distances are straight lines), and the Google Maps API key that Android
   release builds need.

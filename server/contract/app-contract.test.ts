@@ -6,7 +6,6 @@
 // No network port is opened: the app's `fetch` is replaced by a function that hands each request
 // to the server in memory.
 
-import type { FastifyInstance } from 'fastify';
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -24,28 +23,9 @@ import {
   registerSchema,
 } from '../src/auth/schemas.js';
 import { closeTestDatabase, createTestApp, type TestApp } from '../src/test-utils/testApp.js';
+import { inMemoryFetch } from './inMemoryFetch';
 
 const ORIGIN = 'http://api.test';
-
-// A `fetch` that sends the request to the server in memory and turns its answer into the answer
-// of a real HTTP call.
-const inMemoryFetch =
-  (app: FastifyInstance, remoteAddress?: string): typeof fetch =>
-  async (input, init) => {
-    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
-    const headers: Record<string, string> = {};
-    new Headers(init?.headers).forEach((value, name) => {
-      headers[name] = value;
-    });
-    const response = await app.inject({
-      method: (init?.method ?? 'GET') as 'GET' | 'POST',
-      url: `${url.pathname}${url.search}`,
-      headers,
-      payload: typeof init?.body === 'string' ? init.body : undefined,
-      ...(remoteAddress !== undefined ? { remoteAddress } : {}),
-    });
-    return new Response(response.statusCode === 204 ? null : response.body, { status: response.statusCode });
-  };
 
 let t: TestApp;
 let appService: AuthService;
