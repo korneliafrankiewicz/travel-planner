@@ -6,6 +6,7 @@ stops, a route with distances for each day, and place search.
 | Read this | When you want to |
 | --- | --- |
 | [Getting started](getting-started.md) | Run the app, the tests, lint and typecheck |
+| [Screens](screens.md) | See what every screen looks like, in the dark and light theme |
 | [Architecture](architecture.md) | Understand the folders, the data and how screens fit together |
 | [Conventions](conventions.md) | Write code that matches the project's rules |
 | [Back end](backend.md) | Run and understand the server, or prepare it for production |
