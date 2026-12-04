@@ -37,9 +37,10 @@ together.
   [Authentication](auth.md)).
 - **Trips and stops on the server:** the back end has the tables and the API (`PUT` and `DELETE`
   of trips and stops, and `GET /v1/sync`; see [API](api.md#trips-and-stops)), and the app has a
-  client for it. **The stores do not use it yet**: trips are still only on the device, but they are
-  now kept **per account** (see [Architecture](architecture.md#trips-belong-to-an-account)).
-- Not done yet: the sync itself (offline first, a queue of changes, an upload of the trips already
-  on the device), walking or
+  client for it. Trips are kept **per account** on the device (see
+  [Architecture](architecture.md#trips-belong-to-an-account)) and **synced** with the server: changes
+  are queued, sent when there is a connection, and what other devices changed is merged in (see
+  [Architecture](architecture.md#sending-and-receiving)). **Settings > Sync** shows the state.
+- Not done yet: the one-time upload of trips that were made before sync existed, walking or
   driving routes (distances are straight lines), and the Google Maps API key that Android
   release builds need.

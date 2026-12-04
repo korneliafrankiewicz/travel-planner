@@ -7,6 +7,7 @@ import {
   useSettingsHydrated,
   useSettingsStore,
 } from '@/modules/settings/screens/Settings/store/settingsStore';
+import { useSyncTriggers } from '@/modules/trips/sync/useSyncTriggers';
 import { useStopsHydrated } from '@/modules/trips/store/stopsStore';
 import { useTripsHydrated } from '@/modules/trips/store/tripsStore';
 import { LockModal } from '@/modules/auth/components/LockModal';
@@ -30,6 +31,7 @@ const NavigationShell = () => {
   const pinOffered = usePinStore((state) => state.pinOffered);
 
   useAutoLock();
+  useSyncTriggers(status === 'signedIn');
 
   const navigationTheme = useMemo<Theme>(
     () => ({

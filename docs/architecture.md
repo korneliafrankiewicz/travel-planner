@@ -153,15 +153,36 @@ drops the entries of its stops, because the server deletes them together. A save
 copy of the data; the sender reads the current record. Only uuid ids are queued, so the sample
 trips never reach the server. Logging out keeps the queue, and deleting the account erases it.
 
-The queue is only recorded for now. Sending it and merging what the server has is the next step.
+### Sending and receiving
+
+`syncNow()` (`src/modules/trips/sync/syncEngine.ts`) is the only entry point. It does nothing
+without a server address (the stand-in auth service) or without a login, and runs one pass at a
+time; a call during a pass asks for one more pass afterwards.
+
+1. **Send** the queue, in this order: trip saves, stop saves, stop deletes, trip deletes. A save
+   reads the record as it is at that moment. If the server answers with a newer version, the app
+   takes it. A deletion of something the server does not have counts as done.
+2. **Receive** `GET /v1/sync`, with `since` = the saved `syncedAt` minus 10 seconds (everything the
+   first time). `mergeRemote` applies it: a record is taken when it is not older than the local one
+   and no newer change of it waits in the queue; a deleted trip also removes its stops. The new
+   `syncedAt` is saved only after the merge, so a crash just repeats the pull.
+
+Errors: no connection (`offline`) and rate limit or server error (`retrying`) keep the queue and
+try again after 5 s, 15 s, 1 min, then every 5 min. `validation`, `notFound` and `limitReached`
+drop that one change and count it as "could not be saved". `invalidSession` leaves the queue alone
+and asks the session store to check the login.
+
+It runs after login or a restored session, when the app returns to the foreground, 2 seconds after
+a change, on the retry timer and from **Settings > Sync** (hidden without a server). A pass that is
+still running when the account changes writes nothing: `registerAccountScope` bumps a generation
+that every step checks.
 
 ### The trips API client
 
 `src/shared/trips/` has the client of the server's trips API ([API](api.md#trips-and-stops)):
 `TripsApi` (`types.ts`), its HTTP implementation with every answer checked (`httpTripsApi.ts`) and
-`selectTripsApi`, which gives `null` when no server is set. **Nothing uses it yet.** The sync that
-will use it (sending the queue, merging what the server sends, the one-time upload of existing
-trips) comes next. A contract test
+`selectTripsApi`, which gives `null` when no server is set. The sync engine uses it. The one-time upload
+of trips that were made before sync existed comes next. A contract test
 (`server/contract/trips-contract.test.ts`) runs this client against the real server code.
 
 ### Sample data

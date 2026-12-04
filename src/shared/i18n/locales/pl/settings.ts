@@ -6,6 +6,7 @@ export const settings: Translations<typeof en> = {
   sections: {
     appearance: 'Wygląd',
     security: 'Zabezpieczenia',
+    sync: 'Synchronizacja',
     account: 'Konto',
     developer: 'Deweloper',
   },
@@ -112,6 +113,24 @@ export const settings: Translations<typeof en> = {
           unknown: 'Coś poszło nie tak. Spróbuj ponownie.',
         },
       },
+    },
+  },
+  sync: {
+    title: 'Synchronizuj podróże',
+    status: {
+      notSynced: 'Jeszcze nie zsynchronizowano',
+      syncing: 'Synchronizacja…',
+      synced: 'Zsynchronizowano o {{time}}',
+      offline: 'Brak połączenia',
+      retrying: 'Spróbuję ponownie za chwilę',
+      waiting_one: '{{count}} zmiana czeka',
+      waiting_few: '{{count}} zmiany czekają',
+      waiting_many: '{{count}} zmian czeka',
+      waiting_other: '{{count}} zmiany czeka',
+      failed_one: 'Nie udało się zapisać {{count}} zmiany',
+      failed_few: 'Nie udało się zapisać {{count}} zmian',
+      failed_many: 'Nie udało się zapisać {{count}} zmian',
+      failed_other: 'Nie udało się zapisać {{count}} zmiany',
     },
   },
   developer: {
