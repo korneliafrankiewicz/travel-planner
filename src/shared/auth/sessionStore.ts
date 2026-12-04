@@ -5,6 +5,7 @@ import { persist } from 'zustand/middleware';
 import { createSafeJsonStorage } from '@/shared/store/safeStorage';
 import { usePersistHydrated } from '@/shared/store/usePersistHydrated';
 
+import { bindAccountScopes } from './accountScope';
 import { authService } from './authService';
 import { usePinStore } from './pinStore';
 import { clearToken, loadToken, saveToken } from './tokenStorage';
@@ -44,30 +45,36 @@ export const useSessionStore = create<SessionState>()(
         if (token === null) {
           // A PIN only unlocks a session, so one left behind without a session is of no use.
           await usePinStore.getState().removePin();
+          await bindAccountScopes(null);
           set({ status: 'signedOut', user: null });
           return;
         }
         try {
           const user = await authService.getUser(token);
+          await bindAccountScopes(user.id);
           set({ status: 'signedIn', user });
         } catch (error) {
           if (error instanceof AuthError && error.code === 'invalidSession') {
             // The server no longer accepts this token, so it is of no use.
             await clearToken();
             await usePinStore.getState().removePin();
+            await bindAccountScopes(null);
             set({ status: 'signedOut', user: null });
             return;
           }
           // Offline, or the service is down. A traveller must still be able to open the app,
           // so a user that was saved on this device stays signed in. The token is kept and is
           // checked again at the next start.
-          set(get().user !== null ? { status: 'signedIn' } : { status: 'signedOut' });
+          const savedUser = get().user;
+          await bindAccountScopes(savedUser?.id ?? null);
+          set(savedUser !== null ? { status: 'signedIn' } : { status: 'signedOut' });
         }
       },
 
       signIn: async (credentials) => {
         const { token, user } = await authService.signIn(credentials);
         await saveToken(token);
+        await bindAccountScopes(user.id);
         set({ status: 'signedIn', user });
       },
 
@@ -77,6 +84,7 @@ export const useSessionStore = create<SessionState>()(
         // Someone new is offered a PIN before they see the app. It is set before the status
         // changes, so the app never shows a screen first. Logging in does not offer one.
         usePinStore.getState().offerPin();
+        await bindAccountScopes(user.id);
         set({ status: 'signedIn', user });
       },
 
@@ -92,6 +100,7 @@ export const useSessionStore = create<SessionState>()(
         await clearToken();
         // The PIN belongs to this session, so the next person to log in starts without one.
         await usePinStore.getState().removePin();
+        await bindAccountScopes(null);
         set({ status: 'signedOut', user: null });
       },
 
@@ -105,6 +114,7 @@ export const useSessionStore = create<SessionState>()(
         await clearToken();
         await usePinStore.getState().removePin();
         await clearLocalData?.();
+        await bindAccountScopes(null);
         set({ status: 'signedOut', user: null });
       },
     }),

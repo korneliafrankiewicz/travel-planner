@@ -1,6 +1,8 @@
+import * as Crypto from 'expo-crypto';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { scopeStoreToAccount } from '@/shared/store/accountScopedStore';
 import { createSafeJsonStorage } from '@/shared/store/safeStorage';
 import { usePersistHydrated } from '@/shared/store/usePersistHydrated';
 
@@ -55,7 +57,7 @@ export const useTripsStore = create<TripsState>()(
         set((state) => ({
           trips: [
             ...state.trips,
-            { ...input, id: `trip-${Date.now().toString(36)}` },
+            { ...input, id: Crypto.randomUUID() },
           ],
         })),
       // TODO: persist the change through the backend as well.
@@ -86,6 +88,14 @@ export const useTripsStore = create<TripsState>()(
     },
   ),
 );
+
+// Trips are kept per account: the saved trips are those of whoever is logged in (see
+// `accountScope.ts`). An account that has nothing saved starts with the sample trips.
+scopeStoreToAccount(useTripsStore, {
+  baseName: 'trips',
+  initialState: () => ({ trips: sampleTrips }),
+  emptyState: () => ({ trips: [] }),
+});
 
 // True once the saved trips have been read from storage.
 export const useTripsHydrated = (): boolean => usePersistHydrated(useTripsStore.persist);

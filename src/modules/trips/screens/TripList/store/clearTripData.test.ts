@@ -19,11 +19,18 @@ describe('clearTripData', () => {
     expect(useStopsStore.getState().stops).toEqual([]);
   });
 
-  it('is saved as empty lists, which are not replaced by the samples at the next start', async () => {
+  it('removes what is saved, so nothing is left on the device', async () => {
+    useTripsStore.persist.setOptions({ name: 'trips.u1' });
+    useStopsStore.persist.setOptions({ name: 'stops.u1' });
+    resetSampleData();
+    await flushStorage();
+    expect(await AsyncStorage.getItem('trips.u1')).not.toBeNull();
+    expect(await AsyncStorage.getItem('stops.u1')).not.toBeNull();
+
     clearTripData();
     await flushStorage();
 
-    expect(JSON.parse((await AsyncStorage.getItem('trips'))!).state.trips).toEqual([]);
-    expect(JSON.parse((await AsyncStorage.getItem('stops'))!).state.stops).toEqual([]);
+    expect(await AsyncStorage.getItem('trips.u1')).toBeNull();
+    expect(await AsyncStorage.getItem('stops.u1')).toBeNull();
   });
 });

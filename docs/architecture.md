@@ -29,6 +29,7 @@ src/
     store/          Storage helpers shared by the stores
     ui/             Components used by several screens (buttons, FormField, Spinner, ...)
     auth/           The session, the token storage and the auth service (see Authentication)
+    trips/          The client of the trips API (not used by the stores yet; see below)
     geocoding/      Place search (the only code that talks to the search service)
   test-utils/       Helpers for tests
 ```
@@ -115,9 +116,40 @@ storage; a password is never saved. See [Authentication](auth.md#what-is-saved-a
 Deleting a trip also deletes its stops (`tripsStore.deleteTrip` calls
 `stopsStore.deleteTripStops`).
 
+### Trips belong to an account
+
+The trips and stops on the device are kept **per account**: they are saved as `trips.<userId>`
+and `stops.<userId>`, so someone who logs in on a phone never sees or changes the trips of the
+person before them, and gets their own back when they return.
+
+- `src/shared/auth/accountScope.ts` is a small registry. The session store calls
+  `bindAccountScopes(userId)` **before** it says the user is signed in (log in, sign up, a saved
+  session, or an offline start), and `bindAccountScopes(null)` on log out, when the session is no
+  longer valid and when the account is deleted. It does not know the stores, so `shared` does not
+  depend on a module.
+- `scopeStoreToAccount` (`src/shared/store/accountScopedStore.ts`) registers a store there. It
+  parks the store under a name nothing reads while it switches, because changing the state writes
+  it, and that must never overwrite the saved data of an account. An account with nothing saved
+  starts with the sample trips.
+- **Data from before this existed** (saved as plain `trips` and `stops`) goes to the first
+  account that logs in, once, so an update loses nothing.
+- Logging out does **not** erase the trips: they stay on the device under the account's name.
+  Deleting the account does erase them (`clearTripData`).
+- New trips and stops get a **uuid** as their id (`Crypto.randomUUID()`), which is what the server
+  expects. The sample trips keep their `sample-...` ids and are never sent to the server.
+
+### The trips API client
+
+`src/shared/trips/` has the client of the server's trips API ([API](api.md#trips-and-stops)):
+`TripsApi` (`types.ts`), its HTTP implementation with every answer checked (`httpTripsApi.ts`) and
+`selectTripsApi`, which gives `null` when no server is set. **Nothing uses it yet**: the stores
+still work on the device only. The sync that will use it (a queue of changes made offline, merging
+what the server sends, the one-time upload of existing trips) comes next. A contract test
+(`server/contract/trips-contract.test.ts`) runs this client against the real server code.
+
 ### Sample data
 
-On the very first launch the trips and stops stores start with sample data (a Lisbon city
+On the very first launch of an account the trips and stops stores start with sample data (a Lisbon city
 break and the Tatra Mountains). Once anything is saved, the saved data **replaces** the
 samples, even an empty list. The samples are never merged into saved data, so a change to the
 samples in code is not visible on a device that already has saved data.

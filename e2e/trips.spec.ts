@@ -1,4 +1,5 @@
-import { expect, logIn, test } from './support/fixtures';
+import { API_URL } from './support/environment';
+import { expect, logIn, PASSWORD, test } from './support/fixtures';
 
 // "Today" is 20 November 2026 (see support/fixtures.ts). The app starts with two sample trips:
 // Lisbon city break (13 to 15 December, 5 stops, upcoming) and Tatra Mountains (August, past).
@@ -160,5 +161,42 @@ test.describe('trips on the device', () => {
 
     await expect(page.getByRole('button', { name: 'Weekend in Porto' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Lisbon city break' })).toBeVisible();
+  });
+
+  test('are not shown to another account that logs in on the same device', async ({
+    signedInPage: page,
+    account,
+    request,
+  }) => {
+    await page.getByRole('button', { name: 'New trip' }).click();
+    await page.getByLabel('Trip title').fill('Weekend in Porto');
+    await page.getByRole('button', { name: 'Next month' }).click();
+    await page.getByRole('button', { name: /December 19, 2026$/ }).click();
+    await page.getByRole('button', { name: /December 20, 2026$/ }).click();
+    await page.getByRole('button', { name: 'Save trip' }).click();
+    await expect(page.getByRole('button', { name: 'Weekend in Porto' })).toBeVisible();
+
+    const logOut = async () => {
+      await page.getByRole('link', { name: 'Settings' }).click();
+      await page.getByRole('button', { name: 'Log out' }).click();
+      await page.getByRole('button', { name: 'Log out' }).last().click();
+      await expect(page.getByRole('heading', { name: 'Your trips' })).toHaveCount(0);
+    };
+
+    const other = { email: `other-${account.email}`, password: PASSWORD };
+    const registered = await request.post(`${API_URL}/v1/auth/register`, {
+      data: { name: 'Jan Kowalski', ...other },
+      headers: { 'x-forwarded-for': `10.${200 + Math.floor(Math.random() * 50)}.1.1` },
+    });
+    expect(registered.status()).toBe(201);
+
+    await logOut();
+    await logIn(page, other);
+    await expect(page.getByRole('button', { name: 'Weekend in Porto' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Lisbon city break' })).toBeVisible();
+
+    await logOut();
+    await logIn(page, account);
+    await expect(page.getByRole('button', { name: 'Weekend in Porto' })).toBeVisible();
   });
 });

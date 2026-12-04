@@ -49,14 +49,11 @@ describe('addStop', () => {
     store.getState().addStop('sample-lisbon', input);
     const added = store.getState().stops.at(-1);
     expect(added).toMatchObject({ ...input, tripId: 'sample-lisbon' });
-    expect(added?.id).toMatch(/^stop-/);
+    expect(added?.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(countFor(store, 'sample-lisbon')).toBe(6);
   });
 
-  // KNOWN BUG: ids are `stop-<timestamp>`, so two stops added in the same millisecond get the
-  // same id. This test describes the intended behaviour and is expected to fail until ids are
-  // made unique (then switch to `it`).
-  it.failing('gives two stops added at once different ids', async () => {
+  it('gives two stops added at once different ids', async () => {
     const store = await launch();
     jest.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
     store.getState().addStop('sample-lisbon', input);
