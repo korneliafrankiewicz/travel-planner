@@ -117,7 +117,6 @@ test.describe('password reset', () => {
     await page.getByRole('button', { name: 'Save password' }).click();
     await expect(page.getByRole('heading', { name: 'Password changed' })).toBeVisible();
 
-    // The old password no longer works; the new one does.
     await page.getByRole('button', { name: 'Log in' }).click();
     await page.getByLabel('Email').fill(account.email);
     await page.getByLabel('Password', { exact: true }).fill(account.password);

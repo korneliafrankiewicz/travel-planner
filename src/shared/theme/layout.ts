@@ -18,5 +18,4 @@ export const radius = {
 
 export const maxContentWidth = 800;
 
-// Space reserved for the floating tab bar at the top of the web layout.
 export const webTabBarInset = Platform.OS === 'web' ? 80 : 0;

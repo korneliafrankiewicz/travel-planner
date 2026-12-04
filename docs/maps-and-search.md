@@ -33,7 +33,7 @@ section still lists the distances).
 
 | Part | Files |
 | --- | --- |
-| Pins on the trip | `TripDetails/components/MapSection.tsx`, `StopsMap.tsx`, `utils/mapMarkers.ts` |
+| Pins on the trip | `TripDetails/components/MapSection.tsx`, `StopsMap.tsx`, `utils/mapMarkers.ts`, `src/shared/maps/region.ts` |
 | Day route | `TripDetails/components/DayRoute.tsx`, `DayRouteMap.tsx`, `utils/route.ts`, `utils/formatDistance.ts` |
 | Stop preview and picker | `StopForm/components/StopLocationPreview.tsx`, `LocationPicker.tsx`, `utils/pickedLocation.ts` |
 | Search UI | `StopForm/components/PlaceSearch.tsx`, `StopForm/hooks/usePlaceSearch.ts` |

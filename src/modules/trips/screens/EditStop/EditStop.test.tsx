@@ -3,9 +3,9 @@ import { screen, userEvent } from '@testing-library/react-native';
 import { resetRouter, router, setParams } from '@/test-utils/expoRouterMock';
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 
-import type { Stop } from '../TripList/schema/stopSchema';
-import { useStopsStore } from '../TripList/store/stopsStore';
-import { useTripsStore, type Trip } from '../TripList/store/tripsStore';
+import type { Stop } from '../../schema/stopSchema';
+import { useStopsStore } from '../../store/stopsStore';
+import { useTripsStore, type Trip } from '../../store/tripsStore';
 import EditStop from './EditStop';
 
 jest.mock('expo-router', () => jest.requireActual('@/test-utils/expoRouterMock').expoRouterModule);
@@ -33,7 +33,6 @@ const dinner: Stop = {
 };
 
 beforeEach(() => {
-  // "Today" is 20 November 2026, before the trip.
   jest.useFakeTimers({ now: new Date(2026, 10, 20, 12, 0), advanceTimers: true });
   resetRouter();
   setParams({ id: 'lisbon', stopId: 's1' });
@@ -125,7 +124,6 @@ describe('EditStop screen', () => {
 
       expect(useStopsStore.getState().stops).toHaveLength(0);
       expect(router.back).toHaveBeenCalledTimes(1);
-      // The form stays on screen while the screen closes.
       expect(screen.queryByTestId('redirect')).toBeNull();
       expect(screen.getByRole('header', { name: 'Edit stop' })).toBeVisible();
     });

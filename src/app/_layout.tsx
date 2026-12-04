@@ -7,8 +7,8 @@ import {
   useSettingsHydrated,
   useSettingsStore,
 } from '@/modules/settings/screens/Settings/store/settingsStore';
-import { useStopsHydrated } from '@/modules/trips/screens/TripList/store/stopsStore';
-import { useTripsHydrated } from '@/modules/trips/screens/TripList/store/tripsStore';
+import { useStopsHydrated } from '@/modules/trips/store/stopsStore';
+import { useTripsHydrated } from '@/modules/trips/store/tripsStore';
 import { LockModal } from '@/modules/auth/components/LockModal';
 import { usePinStatus, usePinStore } from '@/shared/auth/pinStore';
 import {
@@ -21,18 +21,14 @@ import '@/shared/i18n';
 import { navigationFonts, ThemeProvider, useTheme } from '@/shared/theme';
 import { LoadingScreen } from '@/shared/ui/LoadingScreen';
 
-// Keep the native splash screen visible until the persisted settings (theme, language), trips
-// and the saved user are loaded and applied, so the app never flashes the wrong theme, language
-// or data.
+// Keep the splash screen until persisted stores load, so the wrong theme, language or data never flashes.
 SplashScreen.preventAutoHideAsync();
 
 const NavigationShell = () => {
   const { colors, scheme } = useTheme();
   const status = useSessionStatus();
-  // True right after sign up, until the person has set a PIN or chosen "Not now".
   const pinOffered = usePinStore((state) => state.pinOffered);
 
-  // Lock the app when it comes back after longer than the person chose in Settings.
   useAutoLock();
 
   const navigationTheme = useMemo<Theme>(
@@ -54,13 +50,7 @@ const NavigationShell = () => {
   return (
     <NavigationThemeProvider value={navigationTheme}>
       <Stack screenOptions={{ headerShown: false }}>
-        {/* The app is only reachable when logged in; the router sends everyone else to the first
-            screen below that is available to them. When the session changes (log in, log out) the
-            router moves the user by itself. The lock is not a screen here: see `LockModal`.
-
-            Right after sign up the "Protect your trips" screen comes first, and the app follows
-            when it has been dealt with. Its group is before the app's, so it is the first one
-            available. */}
+        {/* The "protect" group is before the app's, so it is the first one available right after sign up. */}
         <Stack.Protected guard={status === 'signedIn' && pinOffered}>
           <Stack.Screen name="protect" />
         </Stack.Protected>
@@ -75,8 +65,6 @@ const NavigationShell = () => {
           <Stack.Screen name="trip/[id]/stops/[stopId]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
 
-        {/* Reachable from Settings and from the "Protect your trips" screen, so it is in a group
-            of its own, after the app's. */}
         <Stack.Protected guard={status === 'signedIn'}>
           <Stack.Screen name="set-pin" options={{ presentation: 'modal' }} />
         </Stack.Protected>
@@ -95,19 +83,16 @@ const NavigationShell = () => {
   );
 };
 
-// What the user sees once everything is loaded: a spinner while the saved session is checked,
-// then the app (or the log in screens).
 const AppRoot = () => {
   const { t } = useTranslation('auth');
   const status = useSessionStatus();
   const pinStatus = usePinStatus();
 
-  // The themed tree has rendered, so the splash screen can go away.
   useEffect(() => {
     void SplashScreen.hideAsync();
   }, []);
 
-  // The app must not show a single screen before it is known whether it is locked.
+  // The app must not show a screen before it is known whether it is locked.
   return status === 'loading' || pinStatus === 'unknown' ? (
     <LoadingScreen label={t('checkingSession')} />
   ) : (
@@ -116,7 +101,6 @@ const AppRoot = () => {
 };
 
 const RootLayout = () => {
-  // Wait for every persisted store, so no screen flashes default data before saved data loads.
   const settingsHydrated = useSettingsHydrated();
   const tripsHydrated = useTripsHydrated();
   const stopsHydrated = useStopsHydrated();
@@ -125,9 +109,7 @@ const RootLayout = () => {
   const restoreSession = useSessionStore((state) => state.restore);
   const restorePin = usePinStore((state) => state.restore);
 
-  // Check the saved session once the saved user has been read, as an offline start needs it.
-  // The PIN is looked for afterwards, because checking the session can delete a PIN that has no
-  // session any more. A saved PIN locks the app until the right one is entered.
+  // The PIN is looked for after the session check, which can delete a PIN that has no session.
   useEffect(() => {
     if (sessionHydrated) {
       void restoreSession().then(restorePin);

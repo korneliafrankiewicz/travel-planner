@@ -43,7 +43,6 @@ export const useSettingsStore = create<SettingsState>()(
   ),
 );
 
-// Keeps i18next in sync with the language setting, including when it is loaded from storage.
 // With bundled translations the change is applied synchronously, so screens never render
 // with a stale language and switching language does not remount the app.
 useSettingsStore.subscribe((state, previousState) => {
@@ -52,5 +51,4 @@ useSettingsStore.subscribe((state, previousState) => {
   }
 });
 
-// True once the persisted settings have been read from storage.
 export const useSettingsHydrated = (): boolean => usePersistHydrated(useSettingsStore.persist);

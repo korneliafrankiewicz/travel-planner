@@ -7,18 +7,12 @@ const SALT_BYTES = 16;
 const toHex = (bytes: Uint8Array): string =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
-// True for exactly six digits.
 export const isValidPin = (pin: string): boolean => new RegExp(`^\\d{${PIN_LENGTH}}$`).test(pin);
 
-// A random value that is mixed into the hash, so the same PIN gives a different hash on every
-// device.
 export const generateSalt = (): string => toHex(Crypto.getRandomBytes(SALT_BYTES));
 
-// SHA-256 of the salt and the PIN. The PIN itself is never stored.
-//
-// A six digit PIN has only a million possible values, so a hash alone cannot stop someone who
-// has it from trying them all. What protects the PIN is that the hash lives in secure storage
-// (Keychain, Keystore) and that wrong guesses in the app are limited (see `pinLockout.ts`).
+// A six digit PIN has only a million values, so the hash alone does not protect it: the hash lives in secure storage
+// and wrong guesses are limited (see `pinLockout.ts`).
 export const hashPin = async (pin: string, salt: string): Promise<string> =>
   Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `${salt}:${pin}`);
 

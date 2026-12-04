@@ -1,17 +1,6 @@
 import { AuthError, type AuthResult, type AuthService, type User } from './types';
 
-// A stand-in for the back end that does not exist yet. It keeps nothing: no accounts and no
-// passwords. Any email and password are accepted, and the "token" simply carries the user
-// (see below), so a session survives a restart. It is NOT secure and must be replaced by a
-// real service before the app is released.
-//
-// To try the screens' error states, these values make it fail on purpose:
-//   log in    password "wrong-password"            -> invalidCredentials
-//   sign up   email "taken@example.com"            -> emailTaken
-//   any call  an email starting with "offline@"    -> network
-//   delete    password "wrong-password"            -> invalidCredentials
-//   reset     the token "invalid-token"            -> invalidResetToken
-//   any call  a token that was not made by this service -> invalidSession (getUser)
+// NOT secure: accepts any email and password. Must be replaced by a real service before release.
 
 export const FAKE_WRONG_PASSWORD = 'wrong-password';
 export const FAKE_TAKEN_EMAIL = 'taken@example.com';
@@ -21,7 +10,6 @@ export const FAKE_INVALID_RESET_TOKEN = 'invalid-token';
 const TOKEN_PREFIX = 'fake.';
 
 type FakeAuthOptions = {
-  // How long each call takes, so loading states can be seen. Use 0 in tests.
   delayMs?: number;
 };
 
@@ -30,7 +18,6 @@ const wait = (ms: number): Promise<void> =>
 
 const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 
-// "anna.nowak@example.com" -> "Anna Nowak"
 export const nameFromEmail = (email: string): string => {
   const words = normalizeEmail(email).split('@')[0].split(/[._-]+/).filter((word) => word !== '');
   return words.map((word) => word[0].toUpperCase() + word.slice(1)).join(' ') || email;

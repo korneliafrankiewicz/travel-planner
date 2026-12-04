@@ -1,4 +1,4 @@
-import type { Stop } from '../../TripList/schema/stopSchema';
+import type { Stop } from '../../../schema/stopSchema';
 import { buildItinerary, compareStops, findOverlappingStopIds } from './itinerary';
 
 const stop = (

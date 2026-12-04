@@ -2,7 +2,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { fontWeight, useTheme } from '@/shared/theme';
 
-// Initials take up this fraction of the avatar's size.
 const INITIALS_FONT_RATIO = 0.38;
 
 type AvatarProps = {

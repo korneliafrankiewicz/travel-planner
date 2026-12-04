@@ -9,7 +9,6 @@ import { PillButton } from '@/shared/ui/PillButton';
 
 const LOGO_SIZE = 104;
 
-// The first screen of someone who is not logged in.
 const Welcome = () => {
   const { t } = useTranslation('auth');
   const { colors } = useTheme();

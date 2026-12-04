@@ -16,9 +16,7 @@ type ThemeProviderProps = {
   children: ReactNode;
 };
 
-// The app only has two themes and never follows the device color scheme.
 export const ThemeProvider = ({ scheme, children }: ThemeProviderProps) => {
-  // Force native components (status bar, keyboard, alerts, native tabs) to the chosen scheme.
   // Runs in a layout effect so it is applied before the splash screen is hidden.
   // `react-native-web` does not implement `setColorScheme`, hence the optional call.
   useLayoutEffect(() => {

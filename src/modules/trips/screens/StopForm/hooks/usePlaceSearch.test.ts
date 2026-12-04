@@ -10,8 +10,6 @@ const feature = (id: number, name: string) => ({
 
 type Answer = { features: unknown[] } | Error;
 
-// Every call of fetch waits until the test answers it, so the order of the answers is in the
-// test's hands.
 const mockFetch = () => {
   const calls: { url: string; signal: AbortSignal | undefined; answer: (value: Answer) => void }[] = [];
   jest.spyOn(globalThis, 'fetch').mockImplementation(
@@ -72,7 +70,6 @@ describe('usePlaceSearch', () => {
     expect(calls).toHaveLength(0);
     expect(result.current.status).toBe('loading');
 
-    // Typing again restarts the wait, so nothing has been sent yet.
     await rerender({ query: 'belem' });
     await wait(SEARCH_DEBOUNCE_MS - 1);
     expect(calls).toHaveLength(0);
@@ -124,7 +121,6 @@ describe('usePlaceSearch', () => {
     await wait(SEARCH_DEBOUNCE_MS);
     expect(calls).toHaveLength(2);
 
-    // The old search answers after the new one was sent; its places must not appear.
     await act(async () => calls[0].answer({ features: [feature(1, 'Old result')] }));
     expect(result.current.status).toBe('loading');
 
@@ -164,7 +160,6 @@ describe('usePlaceSearch', () => {
     await rerender({ query: '' });
     await rerender({ query: 'belem' });
 
-    // The earlier answer is still on hand for this same query, so it shows straight away.
     expect(result.current.status).toBe('success');
   });
 

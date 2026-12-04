@@ -1,7 +1,6 @@
 export type PinFlowMode = 'set' | 'change' | 'remove';
 export type PinFlowStep = 'current' | 'new' | 'confirm';
 
-// The mode comes from the route (`/set-pin?mode=change`). Anything else means "set".
 export const parseMode = (value: string | undefined): PinFlowMode =>
   value === 'change' || value === 'remove' ? value : 'set';
 
@@ -9,7 +8,6 @@ export const parseMode = (value: string | undefined): PinFlowMode =>
 // that someone who picks up an unlocked phone cannot swap or drop the PIN.
 export const firstStep = (mode: PinFlowMode): PinFlowStep => (mode === 'set' ? 'new' : 'current');
 
-// The title and subtitle of a step, as translation keys of the `auth` namespace.
 export const getCopyKeys = (mode: PinFlowMode, step: PinFlowStep) => {
   if (step === 'confirm') {
     return { title: 'pin.set.confirmTitle', subtitle: 'pin.set.confirmSubtitle' } as const;

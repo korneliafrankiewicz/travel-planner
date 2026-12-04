@@ -1,8 +1,6 @@
 import { API_URL } from './support/environment';
 import { expect, logIn, PASSWORD, test } from './support/fixtures';
 
-// "Today" is 20 November 2026 (see support/fixtures.ts). The app starts with two sample trips:
-// Lisbon city break (13 to 15 December, 5 stops, upcoming) and Tatra Mountains (August, past).
 
 test.describe('trip list', () => {
   test('shows the upcoming trips with their dates, length, stops and how soon they start', async ({
@@ -41,7 +39,6 @@ test.describe('new trip', () => {
     await page.getByLabel('Destination').fill('Porto, Portugal');
     await page.getByLabel('Notes').fill('Try the francesinha');
 
-    // Pick 19 to 20 December on the calendar.
     await page.getByRole('button', { name: 'Next month' }).click();
     await page.getByRole('button', { name: /December 19, 2026$/ }).click();
     await page.getByRole('button', { name: /December 20, 2026$/ }).click();

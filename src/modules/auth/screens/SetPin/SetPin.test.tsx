@@ -30,7 +30,6 @@ const enter = async (user: User, pin: string) => {
 
 const heading = (name: string) => screen.findByRole('header', { name });
 
-// The app as it is when the user opens Settings: logged in, and unlocked if there is a PIN.
 const startWithPin = async () => {
   await usePinStore.getState().restore();
   await usePinStore.getState().setPin(OLD);

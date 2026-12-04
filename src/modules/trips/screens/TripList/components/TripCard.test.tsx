@@ -2,9 +2,9 @@ import { screen, userEvent } from '@testing-library/react-native';
 
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 
-import type { Trip } from '../schema/tripSchema';
-import type { Stop } from '../schema/stopSchema';
-import { useStopsStore } from '../store/stopsStore';
+import type { Trip } from '../../../schema/tripSchema';
+import type { Stop } from '../../../schema/stopSchema';
+import { useStopsStore } from '../../../store/stopsStore';
 import { TripCard } from './TripCard';
 
 const TODAY = new Date(2026, 10, 20, 15, 30);
@@ -91,7 +91,6 @@ describe('TripCard', () => {
       [22, 'Za 22 dni'],
       [23, 'Za 23 dni'],
     ])('uses the right Polish form for %i days', async (days, expected) => {
-      // The trip starts `days` days after TODAY (20 Nov 2026).
       const start = new Date(2026, 10, 20 + days);
       const iso = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
       await renderCard(makeTrip(iso, iso), { language: 'pl' });

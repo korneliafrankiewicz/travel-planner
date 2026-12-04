@@ -5,11 +5,9 @@ import { spacing, typography, useTheme } from '@/shared/theme';
 import { Spinner } from './Spinner';
 
 type LoadingScreenProps = {
-  // Shown under the spinner and read out as its label, e.g. "Checking your session…".
   label: string;
 };
 
-// A full-screen spinner for the time the app needs before it can show anything useful.
 export const LoadingScreen = ({ label }: LoadingScreenProps) => {
   const { colors } = useTheme();
 

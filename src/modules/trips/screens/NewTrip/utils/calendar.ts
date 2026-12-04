@@ -8,8 +8,6 @@ export const startOfMonth = (date: Date): Date => new Date(date.getFullYear(), d
 export const addMonths = (date: Date, months: number): Date =>
   new Date(date.getFullYear(), date.getMonth() + months, 1);
 
-// Builds the weeks of a month as rows of 7 cells, Monday first.
-// A cell is the day of the month, or null for the padding before and after the month.
 export const getMonthGrid = (month: Date): (number | null)[][] => {
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
@@ -31,8 +29,6 @@ export const getMonthGrid = (month: Date): (number | null)[][] => {
   return weeks;
 };
 
-// Range selection by tapping: first tap sets the start, second tap sets the end.
-// Tapping the same day twice selects a one-day trip. A tap before the start restarts the range.
 export const selectDateInRange = (current: DateSelection, tapped: string): DateSelection => {
   const { startDate, endDate } = current;
 

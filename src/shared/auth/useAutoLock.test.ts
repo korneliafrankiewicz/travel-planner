@@ -10,7 +10,6 @@ const NOW = 1_700_000_000_000;
 let listener: (state: AppStateStatus) => void;
 const remove = jest.fn();
 
-// The app goes to the background, `awayMs` pass, and it comes back.
 const leaveAndReturn = (awayMs: number) => {
   const now = jest.spyOn(Date, 'now');
   now.mockReturnValue(NOW);

@@ -1,11 +1,6 @@
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 
-// Passwords are never stored. What is stored is a hash made with scrypt, a hash that is slow and
-// needs a lot of memory on purpose, so guessing passwords from a stolen copy is expensive.
-//
-// The stored text is `scrypt$N$r$p$salt$hash` (salt and hash in base64). It carries its own
-// settings, so the cost can be raised later and old hashes still work; `needsRehash` tells when
-// a hash should be made again with the current settings.
+// Only an scrypt hash is stored. It carries its own settings, so the cost can be raised and old hashes still work.
 
 export type ScryptParams = { N: number; r: number; p: number };
 
@@ -54,8 +49,7 @@ const parseHash = (stored: string): ParsedHash | null => {
   return { params, salt: saltBytes, key: keyBytes };
 };
 
-// True when the password matches the stored hash. A stored value that is not a valid hash never
-// matches. The comparison takes the same time whatever part of the hash is wrong.
+// Takes the same time whatever part of the hash is wrong.
 export const verifyPassword = async (password: string, stored: string): Promise<boolean> => {
   const parsed = parseHash(stored);
   if (parsed === null) {
@@ -65,7 +59,6 @@ export const verifyPassword = async (password: string, stored: string): Promise<
   return timingSafeEqual(key, parsed.key);
 };
 
-// True when a hash was made with weaker settings than the current ones (or cannot be read).
 export const needsRehash = (stored: string, params: ScryptParams): boolean => {
   const parsed = parseHash(stored);
   return (

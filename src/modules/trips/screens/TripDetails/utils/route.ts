@@ -1,18 +1,13 @@
-import type { Coordinates, Stop } from '../../TripList/schema/stopSchema';
+import type { Coordinates, Stop } from '../../../schema/stopSchema';
 
 const EARTH_RADIUS_METERS = 6_371_000;
 const METERS_PER_KILOMETER = 1000;
-// Below this a distance is shown in metres, from here on in kilometres.
 const KILOMETER_THRESHOLD_METERS = 1000;
-// Metres are rounded to this step, because "1 234 m" suggests a precision that a straight
-// line between two stops does not have.
 const METER_STEP = 10;
 
 const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
 const toDegrees = (radians: number): number => (radians * 180) / Math.PI;
 
-// The distance along the earth's surface in a straight line (great circle), in metres.
-// It is not the length of a walking or driving route.
 export const getDistanceMeters = (from: Coordinates, to: Coordinates): number => {
   const latitudeFrom = toRadians(from.latitude);
   const latitudeTo = toRadians(to.latitude);
@@ -25,7 +20,6 @@ export const getDistanceMeters = (from: Coordinates, to: Coordinates): number =>
   return 2 * EARTH_RADIUS_METERS * Math.asin(Math.min(1, Math.sqrt(a)));
 };
 
-// The point halfway between two places along the great circle, where a distance label goes.
 export const getMidpoint = (from: Coordinates, to: Coordinates): Coordinates => {
   const latitudeFrom = toRadians(from.latitude);
   const latitudeTo = toRadians(to.latitude);
@@ -50,7 +44,6 @@ export const getMidpoint = (from: Coordinates, to: Coordinates): Coordinates => 
 export type RoutePoint = {
   stopId: string;
   title: string;
-  // 1-based position among the day's stops that have a place.
   order: number;
   coordinates: Coordinates;
 };
@@ -59,7 +52,6 @@ export type RouteLeg = {
   from: RoutePoint;
   to: RoutePoint;
   distanceMeters: number;
-  // Where the distance label is drawn.
   midpoint: Coordinates;
 };
 
@@ -69,9 +61,7 @@ export type DayRoute = {
   totalMeters: number;
 };
 
-// The day's stops that have a place, joined in the order of the day (the stops must already
-// be in that order). Returns null when fewer than two stops have a place, because a single
-// point has nothing to be joined to.
+// The stops must already be in the order of the day.
 export const buildDayRoute = (dayStops: Stop[]): DayRoute | null => {
   const points = dayStops.flatMap((stop) =>
     stop.coordinates === null
@@ -104,9 +94,7 @@ export type FormattedDistance =
   | { unit: 'meters'; value: number }
   | { unit: 'kilometers'; value: number };
 
-// Splits a distance into a unit and a number: 420 m, 1.2 km. Short distances are rounded to
-// 10 m and long ones to 0.1 km (100 m); both are kept consistent so 996 m is "1 km", not
-// "1000 m".
+// Both roundings are kept consistent so 996 m is "1 km", not "1000 m".
 export const toFormattedDistance = (meters: number): FormattedDistance => {
   const roundedMeters = Math.round(meters / METER_STEP) * METER_STEP;
   if (roundedMeters < KILOMETER_THRESHOLD_METERS) {

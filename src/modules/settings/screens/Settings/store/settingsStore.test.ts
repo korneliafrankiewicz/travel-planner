@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { flushStorage, launchApp, waitForHydration } from '@/test-utils/storeTestUtils';
 
-// Each call is one app launch, on a device set to `deviceLanguage`.
 const launch = async (deviceLanguage = 'en') => {
   const { settings, i18n } = launchApp(
     () => ({

@@ -24,8 +24,6 @@ describe('SegmentedControl', () => {
     await renderWithProviders(
       <SegmentedControl label="Theme" options={options} value="light" onChange={jest.fn()} />,
     );
-    // The container is not itself an accessibility element, so the options stay individually
-    // focusable; it only carries the group's label.
     expect(screen.getByLabelText('Theme')).toBeVisible();
     expect(screen.getAllByRole('radio')).toHaveLength(2);
   });

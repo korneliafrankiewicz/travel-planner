@@ -9,7 +9,6 @@ describe('createSafeJsonStorage', () => {
 
   beforeEach(async () => {
     await AsyncStorage.clear();
-    // Failures are logged in development; keep the test output clean and check the log.
     jest.spyOn(console, 'warn').mockImplementation(() => {});
   });
 

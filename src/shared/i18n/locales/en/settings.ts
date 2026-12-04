@@ -15,7 +15,6 @@ export const settings = {
   },
   language: {
     title: 'Language',
-    // Language names are always shown in their own language, in every locale.
     options: {
       pl: 'Polski',
       en: 'English',
@@ -44,7 +43,6 @@ export const settings = {
         appStart: 'Only when the app starts',
       },
     },
-    // Shown when a switch cannot do what it was asked to, and says why.
     dialog: {
       close: 'OK',
       pinUnavailable: {

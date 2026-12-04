@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { AppLanguage } from '@/shared/i18n';
 import { maxContentWidth, spacing, typography, useTheme, webTabBarInset, type ThemeScheme } from '@/shared/theme';
 import { useSessionStore } from '@/shared/auth/sessionStore';
-import { resetSampleData } from '@/modules/trips/screens/TripList/store/resetSampleData';
+import { resetSampleData } from '@/modules/trips/store/resetSampleData';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import type { SegmentedOption } from '@/shared/ui/SegmentedControl';
 

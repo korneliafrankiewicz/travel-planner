@@ -1,12 +1,10 @@
-// The error codes the API answers with. The first five are the ones the app's `AuthError` knows,
-// with the same names, so the app can turn them into its own messages.
+// The first five codes match the app's `AuthError`.
 export type ErrorCode =
   | 'invalidCredentials'
   | 'emailTaken'
   | 'invalidSession'
   | 'validation'
   | 'invalidResetToken'
-  // A person already has as many trips (or stops in a trip) as are allowed.
   | 'limitReached'
   | 'rateLimited'
   | 'notFound'
@@ -15,8 +13,6 @@ export type ErrorCode =
 
 export type FieldProblem = { field: string; message: string };
 
-// A failure that is the caller's to know about. Anything else that is thrown is a bug and is
-// answered with a general message (see the error handler in app.ts).
 export class HttpError extends Error {
   readonly statusCode: number;
   readonly code: ErrorCode;

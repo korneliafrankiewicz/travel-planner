@@ -12,8 +12,6 @@ type PasswordStrengthMeterProps = {
   password: string;
 };
 
-// Three bars and a word that show how strong the typed password looks. It is only a hint; the
-// rules for accepting a password are in the form's validation.
 export const PasswordStrengthMeter = ({ password }: PasswordStrengthMeterProps) => {
   const { t } = useTranslation('auth');
   const { colors } = useTheme();

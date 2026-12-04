@@ -76,7 +76,7 @@ describe('OptionSheet', () => {
     const user = userEvent.setup();
     await renderSheet();
 
-    // Hidden from screen readers while the sheet is open (the sheet is modal), so it needs `hidden`.
+    // Hidden from screen readers while the sheet is open (it is modal), so it needs `hidden`.
     await user.press(screen.getByRole('button', { name: 'Close', hidden: true }));
 
     expect(onClose).toHaveBeenCalledTimes(1);

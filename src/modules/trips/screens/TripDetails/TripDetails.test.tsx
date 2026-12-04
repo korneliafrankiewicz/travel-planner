@@ -4,10 +4,10 @@ import * as Linking from 'expo-linking';
 import { resetRouter, router, setParams } from '@/test-utils/expoRouterMock';
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 
-import type { Stop } from '../TripList/schema/stopSchema';
-import type { Trip } from '../TripList/schema/tripSchema';
-import { useStopsStore } from '../TripList/store/stopsStore';
-import { useTripsStore } from '../TripList/store/tripsStore';
+import type { Stop } from '../../schema/stopSchema';
+import type { Trip } from '../../schema/tripSchema';
+import { useStopsStore } from '../../store/stopsStore';
+import { useTripsStore } from '../../store/tripsStore';
 import TripDetails from './TripDetails';
 
 jest.mock('expo-router', () => jest.requireActual('@/test-utils/expoRouterMock').expoRouterModule);
@@ -36,7 +36,6 @@ const stop = (id: string, tripId: string, title = id): Stop => ({
 });
 
 beforeEach(() => {
-  // "Today" is 20 November 2026.
   jest.useFakeTimers({ now: new Date(2026, 10, 20, 12, 0), advanceTimers: true });
   resetRouter();
   jest.mocked(Linking.openURL).mockClear();
@@ -55,7 +54,6 @@ describe('TripDetails screen', () => {
       await renderWithProviders(<TripDetails />);
 
       expect(screen.getByRole('header', { name: 'Lisbon city break' })).toBeVisible();
-      // The destination is shown in the summary and again in the map card.
       expect(screen.getAllByText('Lisbon, Portugal')).toHaveLength(2);
       expect(screen.getByText('Dec 13 – 15, 2026', { exact: false })).toBeVisible();
       expect(screen.getByText('3 days')).toBeVisible();

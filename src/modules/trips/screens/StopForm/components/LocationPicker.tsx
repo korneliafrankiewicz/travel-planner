@@ -7,15 +7,14 @@ import { useTranslation } from 'react-i18next';
 import { maxContentWidth, radius, spacing, typography, useTheme } from '@/shared/theme';
 import { PillButton } from '@/shared/ui/PillButton';
 
-import type { Coordinates } from '../../TripList/schema/stopSchema';
+import type { Coordinates } from '../../../schema/stopSchema';
 import type { PlaceResult } from '@/shared/geocoding/searchPlaces';
 
-import { getRegionForCoordinates } from '../../TripDetails/utils/mapMarkers';
+import { getRegionForCoordinates } from '@/shared/maps/region';
 import { getPickerRegion, toPickedCoordinates } from '../utils/pickedLocation';
 import { PlaceSearch } from './PlaceSearch';
 import type { LocationPickerProps } from './LocationPicker.types';
 
-// How long the map takes to move to a place that was found.
 const FLY_TO_DURATION_MS = 600;
 
 type PickerContentProps = Omit<LocationPickerProps, 'visible'>;
@@ -30,13 +29,10 @@ const PickerContent = ({
   const { colors, scheme } = useTheme();
   const [picked, setPicked] = useState<Coordinates | null>(initialCoordinates);
   const mapRef = useRef<MapView>(null);
-  // The map only starts here; after that the user moves it freely.
   const [region] = useState(() => getPickerRegion(initialCoordinates, tripPlaces));
 
-  // Searched places are ranked by how close they are to the stop, or else to the trip.
   const searchNear = initialCoordinates ?? getRegionForCoordinates(tripPlaces);
 
-  // Puts the pin on a place that was found and shows the map around it.
   const handlePlaceFound = (place: PlaceResult) => {
     const coordinates = toPickedCoordinates(place.coordinates);
     setPicked(coordinates);
@@ -112,8 +108,6 @@ const PickerContent = ({
   );
 };
 
-// Full-screen map where the user taps (or drags the pin) to choose where a stop is.
-// The web build uses LocationPicker.web.tsx, because react-native-maps has no web support.
 export const LocationPicker = ({ visible, ...content }: LocationPickerProps) => (
   <Modal animationType="slide" visible={visible} onRequestClose={content.onCancel}>
     {/* Mounted only while open, so the pin and the map start fresh every time. */}

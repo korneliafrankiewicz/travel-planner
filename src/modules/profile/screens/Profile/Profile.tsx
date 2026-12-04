@@ -8,9 +8,9 @@ import { Avatar } from '@/shared/ui/Avatar';
 import { IconButton } from '@/shared/ui/IconButton';
 
 import { StatTile } from './components/StatTile';
-import { useProfileIdentity } from './hooks/useProfileIdentity';
+import { useProfileIdentity } from '../../../../shared/auth/useProfileIdentity';
 import { useTripStats } from './hooks/useTripStats';
-import { getInitials } from './utils/getInitials';
+import { getInitials } from '../../../../shared/utils/getInitials';
 
 const AVATAR_SIZE = 96;
 

@@ -2,9 +2,8 @@ import { useState } from 'react';
 
 import { useSessionStore } from '@/shared/auth/sessionStore';
 import { AuthError } from '@/shared/auth/types';
-import { clearTripData } from '@/modules/trips/screens/TripList/store/clearTripData';
+import { clearTripData } from '@/modules/trips/store/clearTripData';
 
-// Translation keys (in the `settings` namespace) for what can go wrong.
 export type DeleteAccountErrorKey =
   | 'required'
   | 'invalidCredentials'
@@ -12,8 +11,6 @@ export type DeleteAccountErrorKey =
   | 'network'
   | 'unknown';
 
-// A session that is no longer valid means the account cannot be reached with this device, which
-// the person cannot fix here, so it gets the general message like any other failure.
 const errorKeyFor = (error: unknown): DeleteAccountErrorKey => {
   if (error instanceof AuthError) {
     switch (error.code) {
@@ -26,8 +23,6 @@ const errorKeyFor = (error: unknown): DeleteAccountErrorKey => {
   return 'unknown';
 };
 
-// The state of the "Delete account" dialog: the password typed, whether the request is
-// running, and what went wrong. When it works the session ends and the app leaves Settings.
 export const useDeleteAccount = () => {
   const deleteAccount = useSessionStore((state) => state.deleteAccount);
   const [open, setOpen] = useState(false);

@@ -3,9 +3,9 @@ import { screen, userEvent } from '@testing-library/react-native';
 import { resetRouter, router } from '@/test-utils/expoRouterMock';
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 
-import type { Stop } from '../../TripList/schema/stopSchema';
-import type { Trip } from '../../TripList/schema/tripSchema';
-import { useStopsStore } from '../../TripList/store/stopsStore';
+import type { Stop } from '../../../schema/stopSchema';
+import type { Trip } from '../../../schema/tripSchema';
+import { useStopsStore } from '../../../store/stopsStore';
 import { ItinerarySection } from './ItinerarySection';
 
 jest.mock('expo-router', () => jest.requireActual('@/test-utils/expoRouterMock').expoRouterModule);
@@ -36,7 +36,7 @@ const setToday = (year: number, month: number, day: number) =>
   jest.useFakeTimers({ now: new Date(year, month, day, 12, 0), advanceTimers: true });
 
 beforeEach(() => {
-  setToday(2026, 10, 20); // 20 November 2026, before the trip
+  setToday(2026, 10, 20);
   resetRouter();
   useStopsStore.setState({ stops: [] });
 });
@@ -88,7 +88,6 @@ describe('ItinerarySection', () => {
         .getAllByRole('button', { name: /Museum|Dinner|Castle/ })
         .map((button) => button.props.accessibilityLabel.split(',')[0]);
       expect(names).toEqual(['Museum', 'Dinner', 'Castle']);
-      // Day 1 has no stops, days 2 and 3 do.
       expect(screen.getAllByText('No stops planned yet')).toHaveLength(1);
     });
 
@@ -161,7 +160,7 @@ describe('ItinerarySection', () => {
 
     it('has no Add stop button on days in the past (stops are planned in advance)', async () => {
       jest.useRealTimers();
-      setToday(2026, 11, 14); // 14 December: day 1 is over, day 2 is today
+      setToday(2026, 11, 14);
       await renderWithProviders(<ItinerarySection trip={trip} />);
 
       expect(screen.queryByRole('button', { name: 'Add stop, Sun, Dec 13' })).toBeNull();
@@ -199,7 +198,6 @@ describe('ItinerarySection', () => {
 
     it('cannot get new stops', async () => {
       await renderWithProviders(<ItinerarySection trip={trip} />);
-      // The three trip days have a button; the extra day does not.
       expect(screen.getAllByRole('button', { name: /^Add stop/ })).toHaveLength(3);
       expect(screen.queryByRole('button', { name: 'Add stop, Sun, Dec 20' })).toBeNull();
     });
@@ -223,7 +221,6 @@ describe('ItinerarySection', () => {
 
       await user.press(screen.getByRole('button', { name: /Show route on map/ }));
 
-      // The morning stop comes first even though it was saved last.
       expect(screen.getByText('1. Hotel → 2. Lunch')).toBeVisible();
       expect(screen.getAllByText('7.5 km').length).toBeGreaterThan(0);
     });
@@ -258,7 +255,6 @@ describe('ItinerarySection', () => {
       await user.press(toggles[0]);
 
       expect(screen.getByText('1. A1 → 2. A2')).toBeVisible();
-      // B1 is listed as a stop of its own day, but is not part of this route.
       expect(screen.queryByText(/\d\. B1/)).toBeNull();
     });
   });

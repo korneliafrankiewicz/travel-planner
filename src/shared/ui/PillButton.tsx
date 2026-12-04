@@ -7,12 +7,8 @@ import { Spinner } from './Spinner';
 type PillButtonProps = {
   label: string;
   onPress: () => void;
-  // `primary` uses the main accent, `secondary` uses the secondary accent.
   variant?: 'primary' | 'secondary';
-  // Shows a spinner instead of the label and ignores presses, e.g. while a request runs. The
-  // button keeps its size, so nothing jumps.
   loading?: boolean;
-  // Read out by screen readers while `loading` ("Logging in…"); defaults to the label.
   loadingLabel?: string;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -46,7 +42,6 @@ export const PillButton = ({
         pressed && styles.pressed,
         style,
       ]}>
-      {/* The label stays in place (hidden while loading) so the button keeps its width. */}
       <Text style={[styles.label, { color: textColor }, loading && styles.hidden]}>{label}</Text>
       {loading && (
         <View style={[StyleSheet.absoluteFill, styles.spinner]}>

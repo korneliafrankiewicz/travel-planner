@@ -2,7 +2,7 @@ import { screen, userEvent } from '@testing-library/react-native';
 
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 
-import type { Stop } from '../../TripList/schema/stopSchema';
+import type { Stop } from '../../../schema/stopSchema';
 import { StopCard } from './StopCard';
 
 const makeStop = (override: Partial<Stop> = {}): Stop => ({

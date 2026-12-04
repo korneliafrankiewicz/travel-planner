@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react-native';
 
-import type { Stop } from '../../TripList/schema/stopSchema';
-import { useStopsStore } from '../../TripList/store/stopsStore';
+import type { Stop } from '../../../schema/stopSchema';
+import { useStopsStore } from '../../../store/stopsStore';
 import { useTripPlaces } from './useTripPlaces';
 
 const stop = (id: string, tripId: string, coordinates: Stop['coordinates']): Stop => ({

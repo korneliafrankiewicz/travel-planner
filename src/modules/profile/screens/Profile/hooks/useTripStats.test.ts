@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react-native';
 
-import type { Trip } from '@/modules/trips/screens/TripList/schema/tripSchema';
-import { useTripsStore } from '@/modules/trips/screens/TripList/store/tripsStore';
+import type { Trip } from '@/modules/trips/schema/tripSchema';
+import { useTripsStore } from '@/modules/trips/store/tripsStore';
 
 import { useTripStats } from './useTripStats';
 
@@ -15,7 +15,6 @@ const makeTrip = (id: string, startDate: string, endDate: string): Trip => ({
 });
 
 beforeEach(() => {
-  // "Today" is 20 November 2026.
   jest.useFakeTimers({ now: new Date(2026, 10, 20, 12, 0), advanceTimers: true });
 });
 

@@ -17,7 +17,6 @@ const renderForm = (initialValues: NewTripValues = emptyNewTripValues) => {
 };
 
 beforeEach(() => {
-  // "Today" is 20 November 2026.
   jest.useFakeTimers({ now: new Date(2026, 10, 20, 12, 0), advanceTimers: true });
   mockBack.mockClear();
   mockReplace.mockClear();

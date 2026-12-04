@@ -4,7 +4,7 @@ import { resetRouter, router } from '@/test-utils/expoRouterMock';
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 import { useSessionStore } from '@/shared/auth/sessionStore';
 
-import { useTripsStore } from '../../../trips/screens/TripList/store/tripsStore';
+import { useTripsStore } from '../../../trips/store/tripsStore';
 import Profile from './Profile';
 
 jest.mock('expo-router', () => jest.requireActual('@/test-utils/expoRouterMock').expoRouterModule);
@@ -19,7 +19,6 @@ const trip = (id: string, startDate: string, endDate: string) => ({
 });
 
 beforeEach(() => {
-  // "Today" is 20 November 2026.
   jest.useFakeTimers({ now: new Date(2026, 10, 20, 12, 0), advanceTimers: true });
   resetRouter();
   useSessionStore.setState({

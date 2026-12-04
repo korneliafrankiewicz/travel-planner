@@ -22,7 +22,6 @@ if (applied.length > 0) {
   app.log.info(`Applied migrations: ${applied.join(', ')}`);
 }
 
-// Sessions and reset tokens that ran out are of no use; remove them now and then.
 const purge = setInterval(() => {
   auth.purgeExpired().catch((error: unknown) => app.log.error({ err: error }, 'Purge failed'));
 }, PURGE_INTERVAL_MS);

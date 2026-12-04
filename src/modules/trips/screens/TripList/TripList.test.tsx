@@ -3,9 +3,9 @@ import { screen, userEvent } from '@testing-library/react-native';
 import { resetRouter, router } from '@/test-utils/expoRouterMock';
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 
-import type { Trip } from './schema/tripSchema';
-import { useStopsStore } from './store/stopsStore';
-import { useTripsStore } from './store/tripsStore';
+import type { Trip } from '../../schema/tripSchema';
+import { useStopsStore } from '../../store/stopsStore';
+import { useTripsStore } from '../../store/tripsStore';
 import TripList from './TripList';
 
 jest.mock('expo-router', () => jest.requireActual('@/test-utils/expoRouterMock').expoRouterModule);
@@ -20,7 +20,6 @@ const makeTrip = (id: string, title: string, startDate: string, endDate: string)
 });
 
 beforeEach(() => {
-  // "Today" is 20 November 2026.
   jest.useFakeTimers({ now: new Date(2026, 10, 20, 12, 0), advanceTimers: true });
   resetRouter();
   useStopsStore.setState({ stops: [] });
@@ -115,7 +114,6 @@ describe('TripList screen', () => {
       await renderWithProviders(<TripList />);
 
       expect(screen.getByText('You have no trips yet')).toBeVisible();
-      // The empty state carries the button; the one below the list is hidden.
       expect(screen.getAllByRole('button', { name: 'New trip' })).toHaveLength(1);
 
       await user.press(screen.getByRole('button', { name: 'New trip' }));

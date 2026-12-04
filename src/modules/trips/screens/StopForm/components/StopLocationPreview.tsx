@@ -4,13 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import { radius, useTheme } from '@/shared/theme';
 
-import { getRegionForCoordinates } from '../../TripDetails/utils/mapMarkers';
+import { getRegionForCoordinates } from '@/shared/maps/region';
 import type { StopLocationPreviewProps } from './StopLocationPreview.types';
 
 const PREVIEW_HEIGHT = 180;
 
-// A small map that shows where the stop is. It cannot be moved; the place is changed with the
-// location picker. The web build uses StopLocationPreview.web.tsx.
 export const StopLocationPreview = ({ coordinates }: StopLocationPreviewProps) => {
   const { t } = useTranslation('trips');
   const { colors, scheme } = useTheme();

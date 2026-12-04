@@ -5,7 +5,6 @@ import { radius, spacing, typography, useTheme } from '@/shared/theme';
 type StatTileProps = {
   value: number;
   label: string;
-  // Uses the secondary accent fill to make one tile stand out.
   highlighted?: boolean;
 };
 

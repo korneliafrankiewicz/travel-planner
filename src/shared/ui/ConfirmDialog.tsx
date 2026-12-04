@@ -14,8 +14,7 @@ type ConfirmDialogProps = {
   onCancel: () => void;
 };
 
-// Themed confirmation dialog for destructive actions. Used instead of `Alert.alert`,
-// which does nothing on web and cannot follow the app theme.
+// Used instead of `Alert.alert`, which does nothing on web.
 export const ConfirmDialog = ({
   visible,
   title,

@@ -7,9 +7,9 @@ import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { StopForm } from '../StopForm/StopForm';
 import { useStopForm } from '../StopForm/hooks/useStopForm';
 import { useTripPlaces } from '../StopForm/hooks/useTripPlaces';
-import type { Stop } from '../TripList/schema/stopSchema';
-import { useStopsStore } from '../TripList/store/stopsStore';
-import { useTripsStore, type Trip } from '../TripList/store/tripsStore';
+import type { Stop } from '../../schema/stopSchema';
+import { useStopsStore } from '../../store/stopsStore';
+import { useTripsStore, type Trip } from '../../store/tripsStore';
 
 type EditStopFormProps = {
   trip: Trip;
@@ -36,7 +36,6 @@ const EditStopForm = ({ trip, stop }: EditStopFormProps) => {
       latitude: stop.coordinates !== null ? String(stop.coordinates.latitude) : '',
       longitude: stop.coordinates !== null ? String(stop.coordinates.longitude) : '',
     },
-    // The stop's own day stays valid even if it is in the past or outside the trip.
     keepDate: stop.date,
     onSave: (input) => updateStop(stop.id, input),
   });
@@ -85,7 +84,6 @@ const EditStop = () => {
   if (trip === undefined) {
     return <Redirect href="/" />;
   }
-  // An unknown stop (e.g. a stale link) has nothing to edit, so go to the trip.
   if (shownStop === undefined) {
     return <Redirect href={{ pathname: '/trip/[id]', params: { id: trip.id } }} />;
   }

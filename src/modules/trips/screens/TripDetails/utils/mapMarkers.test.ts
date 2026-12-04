@@ -1,4 +1,4 @@
-import type { Stop } from '../../TripList/schema/stopSchema';
+import type { Stop } from '../../../schema/stopSchema';
 import { getMapRegion, getStopMarkers, type StopMarker } from './mapMarkers';
 
 const trip = { startDate: '2026-12-13', endDate: '2026-12-15' };

@@ -3,7 +3,6 @@ import { createFakeAuthService } from './fakeAuthService';
 import { createHttpAuthService } from './httpAuthService';
 import type { AuthService } from './types';
 
-// How long the stand-in takes to answer, so the loading states can be seen on a device.
 const FAKE_DELAY_MS = 700;
 
 export const selectAuthService = (target: ApiTarget): AuthService =>

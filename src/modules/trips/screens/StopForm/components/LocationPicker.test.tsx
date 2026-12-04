@@ -78,7 +78,6 @@ describe('LocationPicker', () => {
     const { onConfirm, ready } = renderPicker();
     await ready;
 
-    // A map panned past the date line reports a longitude outside -180..180.
     await tap(38.72234567891, 190.5);
     await user.press(screen.getByRole('button', { name: 'Use this location' }));
 

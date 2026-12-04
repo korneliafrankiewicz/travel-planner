@@ -1,4 +1,4 @@
-import type { Coordinates } from '../../TripList/schema/stopSchema';
+import type { Coordinates } from '../../../schema/stopSchema';
 
 export type StopLocationPreviewProps = {
   coordinates: Coordinates;

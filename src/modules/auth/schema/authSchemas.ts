@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 import { MIN_PASSWORD_LENGTH } from '../utils/passwordStrength';
 
-// Error messages are translation keys (in the `auth` namespace), not user-facing text.
 const NAME_REQUIRED = 'errors.nameRequired';
 const EMAIL_REQUIRED = 'errors.emailRequired';
 const EMAIL_INVALID = 'errors.emailInvalid';
@@ -43,8 +42,6 @@ const MAX_EMAIL_LENGTH = 254;
 // The server refuses longer passwords (hashing one costs time and memory), so the app must too,
 // or it would send a form that is bound to fail.
 const MAX_PASSWORD_LENGTH = 128;
-// Something, an @, something, a dot and something: enough to catch typos. Only the service can
-// tell whether an address really exists.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // The email is trimmed and lower-cased, so "Anna@Example.com " and "anna@example.com" are the
@@ -63,7 +60,6 @@ const newPasswordSchema = z
   .string()
   .min(MIN_PASSWORD_LENGTH, { error: PASSWORD_TOO_SHORT })
   .max(MAX_PASSWORD_LENGTH, { error: PASSWORD_TOO_LONG })
-  // Any letter counts, not only English ones: "żółćżółć1" is a fine password.
   .refine((password) => /\p{L}/u.test(password) && /\d/.test(password), {
     error: PASSWORD_TOO_WEAK,
   });
@@ -126,7 +122,6 @@ export type FormResult<Data, Field extends string> =
   | { success: true; data: Data }
   | { success: false; errors: Partial<Record<Field, AuthErrorKey>> };
 
-// Runs a schema and returns at most one error per field.
 const validate = <Schema extends z.ZodType, Field extends string>(
   schema: Schema,
   values: unknown,

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { useTripsStore } from '../TripList/store/tripsStore';
+import { useTripsStore } from '../../store/tripsStore';
 import { TripForm } from './components/TripForm';
 import { useTripForm } from './hooks/useTripForm';
 import { emptyNewTripValues } from './schema/newTripSchema';

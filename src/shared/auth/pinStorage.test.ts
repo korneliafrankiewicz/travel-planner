@@ -24,7 +24,6 @@ beforeEach(() => {
   store.clear();
   jest.clearAllMocks();
   isAvailable.mockResolvedValue(true);
-  // A record that cannot be read is reported in development; the tests that cause it expect that.
   jest.spyOn(console, 'warn').mockImplementation(() => {});
 });
 

@@ -26,7 +26,6 @@ const enter = async (user: User, pin: string) => {
   }
 };
 
-// Starts the app the way a cold start does: a PIN is saved and the app is locked.
 const startLocked = async () => {
   await usePinStore.getState().restore();
   await usePinStore.getState().setPin(PIN);
@@ -137,7 +136,6 @@ describe('Unlock screen', () => {
 
     expect(screen.getByText('Too many wrong attempts. Try again in 0:30.')).toBeVisible();
     expect(screen.getByRole('button', { name: '1' })).toBeDisabled();
-    // Even the right PIN cannot be entered during the wait.
     await enter(user, PIN);
     expect(usePinStore.getState().locked).toBe(true);
   });
@@ -240,7 +238,6 @@ describe('Unlock screen', () => {
     const turnOnBiometrics = async () => {
       await usePinStore.getState().enableBiometric({ message: 'Confirm', cancelLabel: 'Use PIN' });
       authenticate.mockClear();
-      // The app starts again: the PIN is found and the lock is closed.
       usePinStore.setState({ status: 'unknown', locked: false, biometricEnabled: false });
       await usePinStore.getState().restore();
     };
@@ -343,7 +340,6 @@ describe('Unlock screen', () => {
 
       await renderWithProviders(<UnlockPin />);
       await screen.findByRole('button', { name: 'Unlock with biometrics' });
-      // A new language renders the screen again, with new texts for the dialog.
       await act(async () => {
         await i18n.changeLanguage('pl');
       });

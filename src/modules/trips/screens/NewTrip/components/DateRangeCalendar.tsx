@@ -1,14 +1,14 @@
-import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { fontWeight, radius, spacing, typography, useTheme } from '@/shared/theme';
+import { radius, spacing, typography, useTheme } from '@/shared/theme';
 
-import { parseLocalDate, toIsoDate } from '../../TripList/utils/tripDates';
+import { parseLocalDate, toIsoDate } from '@/shared/utils/date';
 import { addMonths, getMonthGrid, startOfMonth } from '../utils/calendar';
+import { CalendarBlankCell, CalendarDayCell } from './CalendarDayCell';
+import { CalendarMonthHeader } from './CalendarMonthHeader';
 
-const DAY_CELL_HEIGHT = 40;
 const DAYS_IN_WEEK = 7;
 // 1 January 2024 was a Monday, used to get localized weekday names starting on Monday.
 const MONDAY_REFERENCE = new Date(2024, 0, 1);
@@ -16,7 +16,6 @@ const MONDAY_REFERENCE = new Date(2024, 0, 1);
 type DateRangeCalendarProps = {
   startDate: string | null;
   endDate: string | null;
-  // First day that can be selected (YYYY-MM-DD). Earlier days are disabled.
   minDate: string;
   onSelect: (date: string) => void;
 };
@@ -27,14 +26,12 @@ export const DateRangeCalendar = ({
   minDate,
   onSelect,
 }: DateRangeCalendarProps) => {
-  const { t, i18n } = useTranslation('trips');
+  const { i18n } = useTranslation('trips');
   const { colors } = useTheme();
   const [visibleMonth, setVisibleMonth] = useState(() =>
     startOfMonth(startDate !== null ? parseLocalDate(startDate) : new Date()),
   );
 
-  // Going back stops at the month of `minDate`, or at an already selected earlier start date
-  // (a trip that has already started can still be shown in full when editing it).
   const earliestMonth = startOfMonth(
     parseLocalDate(startDate !== null && startDate < minDate ? startDate : minDate),
   );
@@ -60,38 +57,12 @@ export const DateRangeCalendar = ({
 
   return (
     <View style={[styles.calendar, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <View style={styles.monthRow}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('form.calendar.previousMonth')}
-          accessibilityState={{ disabled: !canGoToPreviousMonth }}
-          disabled={!canGoToPreviousMonth}
-          hitSlop={spacing.md}
-          onPress={() => setVisibleMonth(addMonths(visibleMonth, -1))}
-          style={!canGoToPreviousMonth && styles.disabledControl}>
-          <SymbolView
-            tintColor={colors.textPrimary}
-            name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }}
-            size={20}
-          />
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          style={[styles.monthLabel, { color: colors.textPrimary }]}>
-          {monthLabel}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('form.calendar.nextMonth')}
-          hitSlop={spacing.md}
-          onPress={() => setVisibleMonth(addMonths(visibleMonth, 1))}>
-          <SymbolView
-            tintColor={colors.textPrimary}
-            name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
-            size={20}
-          />
-        </Pressable>
-      </View>
+      <CalendarMonthHeader
+        monthLabel={monthLabel}
+        canGoToPreviousMonth={canGoToPreviousMonth}
+        onPrevious={() => setVisibleMonth(addMonths(visibleMonth, -1))}
+        onNext={() => setVisibleMonth(addMonths(visibleMonth, 1))}
+      />
 
       <View style={styles.weekRow}>
         {weekdayLabels.map((label, index) => (
@@ -108,47 +79,23 @@ export const DateRangeCalendar = ({
         <View key={weekIndex} style={styles.weekRow}>
           {week.map((day, dayIndex) => {
             if (day === null) {
-              return <View key={dayIndex} style={styles.dayCell} />;
+              return <CalendarBlankCell key={dayIndex} />;
             }
 
             const date = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), day);
             const iso = toIsoDate(date);
-            const isEdge = iso === startDate || iso === endDate;
-            const isBetween =
-              startDate !== null && endDate !== null && iso > startDate && iso < endDate;
-            const isToday = iso === todayIso;
-            const isDisabled = iso < minDate;
 
             return (
-              <Pressable
+              <CalendarDayCell
                 key={dayIndex}
-                accessibilityRole="button"
+                day={day}
                 accessibilityLabel={fullDateFormat.format(date)}
-                accessibilityState={{ selected: isEdge || isBetween, disabled: isDisabled }}
-                disabled={isDisabled}
+                isEdge={iso === startDate || iso === endDate}
+                isBetween={startDate !== null && endDate !== null && iso > startDate && iso < endDate}
+                isToday={iso === todayIso}
+                isDisabled={iso < minDate}
                 onPress={() => onSelect(iso)}
-                style={[
-                  styles.dayCell,
-                  isBetween && { backgroundColor: colors.accentSecondary },
-                ]}>
-                <View style={[styles.dayCircle, isEdge && { backgroundColor: colors.accent }]}>
-                  <Text
-                    style={[
-                      styles.dayLabel,
-                      isToday && styles.todayLabel,
-                      isDisabled && !isEdge && !isBetween && styles.disabledLabel,
-                      {
-                        color: isEdge
-                          ? colors.onAccent
-                          : isBetween
-                            ? colors.onAccentSecondary
-                            : colors.textPrimary,
-                      },
-                    ]}>
-                    {day}
-                  </Text>
-                </View>
-              </Pressable>
+              />
             );
           })}
         </View>
@@ -163,17 +110,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     padding: spacing.md,
   },
-  monthRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.sm,
-    paddingBottom: spacing.sm,
-  },
-  monthLabel: {
-    ...typography.largeBold,
-    textTransform: 'capitalize',
-  },
   weekRow: {
     flexDirection: 'row',
   },
@@ -182,31 +118,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     ...typography.captionSemibold,
     paddingVertical: spacing.xs,
-  },
-  dayCell: {
-    flex: 1,
-    height: DAY_CELL_HEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dayCircle: {
-    width: DAY_CELL_HEIGHT - 4,
-    height: DAY_CELL_HEIGHT - 4,
-    borderRadius: (DAY_CELL_HEIGHT - 4) / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dayLabel: {
-    ...typography.bodyMedium,
-  },
-  disabledLabel: {
-    opacity: 0.35,
-  },
-  disabledControl: {
-    opacity: 0.35,
-  },
-  todayLabel: {
-    fontWeight: fontWeight.heavy,
-    textDecorationLine: 'underline',
   },
 });

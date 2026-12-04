@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { radius, spacing, typography, useTheme } from '@/shared/theme';
 
-import { formatDateRange, getTripDayCount } from '../../TripList/utils/tripDates';
+import { formatDateRange, getTripDayCount } from '../../../utils/tripDates';
 import { DateRangeCalendar } from './DateRangeCalendar';
 
 type DateRangeFieldProps = {

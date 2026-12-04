@@ -39,8 +39,11 @@ have `components/`, `hooks/`, `schema/`, `store/` and `utils/`, **created only w
 Tests sit next to the file they test (`Thing.tsx` and `Thing.test.tsx`).
 
 Some screens reuse code of another screen of the same module. For example `StopForm` is used
-by `NewStop` and `EditStop`, and the trip and stop stores live under `TripList/store`. When
-code is needed by several modules, it moves to `src/shared`.
+by `NewStop` and `EditStop`. Code that several screens of a module need lives in the module's own
+`components/`, `hooks/`, `schema/`, `store/` and `utils/` (for example `src/modules/trips/store`
+and `src/modules/auth/components`). Code that several modules need, or that is not about one
+module at all (date and time helpers, `getInitials`, `PasswordField`, the map region), moves to
+`src/shared`.
 
 ## Routes
 
@@ -155,7 +158,7 @@ samples, even an empty list. The samples are never merged into saved data, so a 
 samples in code is not visible on a device that already has saved data.
 
 To get the samples back, development builds have **Settings > Developer > Reset sample
-data**. It calls `resetSampleData` (`TripList/store/resetSampleData.ts`), which resets the
+data**. It calls `resetSampleData` (`src/modules/trips/store/resetSampleData.ts`), which resets the
 trips and the stops **together** so no stop is left without its trip. The section is shown
 only when `__DEV__` is true, so it never reaches users of a release build. It does not touch
 the theme or the language.

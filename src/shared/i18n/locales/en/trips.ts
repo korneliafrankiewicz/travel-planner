@@ -20,7 +20,6 @@ export const trips = {
     days_other: '{{count}} days',
     stops_one: '{{count}} stop',
     stops_other: '{{count}} stops',
-    // Joins the day count and the stop count, e.g. "3 days · 9 stops".
     joined: '{{days}} · {{stops}}',
   },
   empty: {

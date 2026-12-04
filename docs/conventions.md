@@ -42,8 +42,15 @@ names and docs. Texts the user sees exist in English and Polish.
 - The code base keeps logic that is not about drawing in plain functions under `utils/`
   (distances, dates, formatting, validation), so it can be tested without rendering. Do the
   same.
-- Comments in the existing code explain **why** something is done, not what the line does.
-  Follow that, and leave out a comment that repeats the code.
+- Comments are rare. Write one only for a non-obvious reason the code cannot show (a platform or
+  library quirk, a security constraint, an ordering dependency, a workaround), or for a directive
+  or `TODO`. Leave out a comment that repeats the code, describes a type or a field, labels a
+  section, or explains a rule that the code and its tests already show. The `verify` skill removes
+  such comments from the files a change touches.
+- Where code lives: used by several modules means `src/shared`; used by several screens of one
+  module means that module's own `components`, `hooks`, `schema`, `store` or `utils`. Keep source
+  files under about 200 lines and test files under about 450 lines, and split them by
+  responsibility.
 
 ## Platform-specific code
 

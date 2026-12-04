@@ -6,7 +6,6 @@ import { usePinStore } from '@/shared/auth/pinStore';
 import { usePinVerification } from '../../../hooks/usePinVerification';
 import { firstStep, getCopyKeys, type PinFlowMode, type PinFlowStep } from '../utils/pinFlow';
 
-// The steps to set, change or remove the PIN. See `pinFlow.ts` for what each mode asks for.
 export const useSetPinFlow = (mode: PinFlowMode) => {
   const router = useRouter();
   const supported = usePinStore((state) => state.supported);
@@ -16,11 +15,9 @@ export const useSetPinFlow = (mode: PinFlowMode) => {
 
   const [step, setStep] = useState<PinFlowStep>(firstStep(mode));
   const [value, setValue] = useState('');
-  // The new PIN as entered the first time, to compare with the confirmation.
   const [firstEntry, setFirstEntry] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // Back to where the screen was opened from. If there is nowhere to go back to, home.
   const close = () => {
     if (router.canGoBack()) {
       router.back();

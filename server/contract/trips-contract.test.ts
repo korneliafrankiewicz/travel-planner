@@ -1,6 +1,4 @@
-// The app's REAL trips client (src/shared/trips/httpTripsApi.ts) against the REAL server code. If
-// the server changes an answer or a rule and the app does not, this test fails. No network port is
-// opened: see `inMemoryFetch`.
+// The app's REAL trips client (src/shared/trips/httpTripsApi.ts) against the REAL server code.
 
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -14,7 +12,6 @@ const ORIGIN = 'http://api.test';
 const TRIP = '11111111-1111-4111-8111-111111111111';
 const STOP = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
-// Times before the clock of the test app (2026-12-01T12:00:00Z).
 const at = (minutes: number) => new Date(Date.UTC(2026, 11, 1, 11, 0) + minutes * 60_000).toISOString();
 
 const tripPayload = (overrides: Partial<TripPayload> = {}): TripPayload => ({

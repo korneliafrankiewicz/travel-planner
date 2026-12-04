@@ -1,13 +1,12 @@
 import { z } from 'zod';
 
-import { createIsoDateSchema } from '../../TripList/schema/tripSchema';
-import type { NewTripInput } from '../../TripList/store/tripsStore';
+import { createIsoDateSchema } from '../../../schema/tripSchema';
+import type { NewTripInput } from '../../../store/tripsStore';
 
 export type NewTripValues = {
   title: string;
   destination: string;
   notes: string;
-  // Local calendar dates in ISO format (YYYY-MM-DD), or null until selected.
   startDate: string | null;
   endDate: string | null;
 };
@@ -20,7 +19,6 @@ export const emptyNewTripValues: NewTripValues = {
   endDate: null,
 };
 
-// Error messages are translation keys (in the `trips` namespace), not user-facing text.
 const TITLE_REQUIRED = 'form.errors.titleRequired';
 const DATES_REQUIRED = 'form.errors.datesRequired';
 const PAST_DATE = 'form.errors.pastDate';
@@ -35,10 +33,7 @@ export type NewTripErrors = {
 };
 
 type NewTripSchemaOptions = {
-  // Today as YYYY-MM-DD. Trips can only be planned in advance, so earlier dates are rejected.
   today: string;
-  // A start date that is allowed even though it is in the past. Used when editing a trip
-  // that has already started, so its other details can still be changed.
   keepStartDate?: string | null;
 };
 
@@ -67,8 +62,6 @@ export type NewTripResult =
 const isDateErrorKey = (message: string): message is DateErrorKey =>
   dateErrorKeys.includes(message);
 
-// Validates the form values. On success returns the cleaned values (text is trimmed);
-// otherwise returns at most one error per form field.
 export const validateNewTrip = (
   values: NewTripValues,
   options: NewTripSchemaOptions,

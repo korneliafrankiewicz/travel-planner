@@ -2,8 +2,6 @@ import type { Page } from '@playwright/test';
 
 import { backgroundOf, expect, test } from './support/fixtures';
 
-// Works on the Lisbon city break (13 to 15 December 2026), which starts with five stops.
-// "Today" is 20 November 2026, so every day of the trip can still be planned.
 
 // The trip list stays mounted (hidden) under the trip, so only look at what is on screen.
 const tripSummary = (page: Page, text: string) =>
@@ -20,7 +18,6 @@ test.describe('add a stop', () => {
   test('adds a stop to a day, and the trip counts it', async ({ signedInPage: page }) => {
     await page.getByRole('button', { name: 'Add stop, Tue, Dec 15' }).click();
     await expect(page.getByRole('heading', { name: 'New stop' })).toBeVisible();
-    // The form starts on the day that was chosen.
     const chosen = await backgroundOf(page.getByRole('radio', { name: /Tuesday, December 15, 2026$/ }));
     expect(await backgroundOf(page.getByRole('radio', { name: /Monday, December 14, 2026$/ }))).not.toBe(chosen);
 
@@ -75,7 +72,6 @@ test.describe('add a stop', () => {
   test('warns when two stops overlap', async ({ signedInPage: page }) => {
     await page.getByRole('button', { name: 'Add stop, Sun, Dec 13' }).click();
     await page.getByPlaceholder(TITLE_PLACEHOLDER).fill('Early snack');
-    // The hotel check-in is 15:00 for 30 minutes.
     await page.getByLabel('Start time').fill('1515');
     await page.getByLabel('Duration (minutes)').fill('30');
     await page.getByRole('button', { name: 'Save stop' }).click();
@@ -104,7 +100,6 @@ test.describe('edit a stop', () => {
     await page.getByRole('radio', { name: /Sunday, December 13, 2026$/ }).click();
     await page.getByRole('button', { name: 'Save changes' }).click();
 
-    // Day 1 now holds three stops.
     const dayOne = page.getByRole('heading', { name: 'Day 1' });
     await expect(dayOne).toBeVisible();
     await expect(page.getByRole('button', { name: /^Belém Tower/ })).toBeVisible();
@@ -138,7 +133,6 @@ test('deleting a trip takes its stops with it', async ({ signedInPage: page }) =
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your trips' })).toBeVisible();
 
-  // A new trip with the same dates starts empty.
   await page.getByRole('button', { name: 'New trip' }).click();
   await page.getByLabel('Trip title').fill('Lisbon again');
   await page.getByRole('button', { name: 'Next month' }).click();

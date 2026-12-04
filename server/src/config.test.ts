@@ -103,7 +103,6 @@ describe('loadConfig', () => {
 
   describe('in production', () => {
     it('cannot start yet, and the only reason is that no real mail transport exists', () => {
-      // Everything else in `production` is valid, so the one problem listed is the mailer.
       const message = problemsOf(production);
       expect(message).toContain('MAIL_TRANSPORT');
       expect(message.split('\n').filter((line) => line.startsWith('  - '))).toHaveLength(1);

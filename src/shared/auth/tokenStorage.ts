@@ -1,12 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 
-// The token that proves a session is the only thing kept in secure storage. A password is
-// never stored, not even here.
-//
-// On Android and iOS it goes to the system's secure storage (Keystore and Keychain). The web
-// has no such storage, and a token in the browser's own storage would be readable by any
-// script on the page, so on the web the token only lives in memory and a page reload logs
-// the user out.
+// A password is never stored. On the web a token in browser storage would be readable by any script on the page,
+// so there it lives in memory only.
 const TOKEN_KEY = 'auth.token';
 
 let memoryToken: string | null = null;
@@ -25,8 +20,6 @@ const isSecureStorageAvailable = async (): Promise<boolean> => {
   }
 };
 
-// Reads the saved token, or null when there is none. Never throws: a token that cannot be
-// read is the same as no token, and the user logs in again.
 export const loadToken = async (): Promise<string | null> => {
   if (!(await isSecureStorageAvailable())) {
     return memoryToken;
@@ -39,8 +32,6 @@ export const loadToken = async (): Promise<string | null> => {
   }
 };
 
-// Saves the token. Never throws: when it cannot be saved the session lasts until the app
-// closes.
 export const saveToken = async (token: string): Promise<void> => {
   if (!(await isSecureStorageAvailable())) {
     memoryToken = token;
@@ -56,7 +47,6 @@ export const saveToken = async (token: string): Promise<void> => {
   }
 };
 
-// Forgets the token. Never throws.
 export const clearToken = async (): Promise<void> => {
   memoryToken = null;
   if (!(await isSecureStorageAvailable())) {

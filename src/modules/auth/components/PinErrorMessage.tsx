@@ -7,11 +7,9 @@ import { FormMessage } from './FormMessage';
 
 type PinErrorMessageProps = {
   error: PinError;
-  // Called once when a wait after too many wrong guesses is over.
   onWaitOver: () => void;
 };
 
-// The wait counts down by itself, one tick a second, and the message goes when it is over.
 const WaitingMessage = ({ lockedUntil, onWaitOver }: { lockedUntil: number; onWaitOver: () => void }) => {
   const { t } = useTranslation('auth');
   const [now, setNow] = useState(() => Date.now());
@@ -29,7 +27,6 @@ const WaitingMessage = ({ lockedUntil, onWaitOver }: { lockedUntil: number; onWa
   return <FormMessage message={t('pin.errors.waiting', { time: formatWait(secondsLeft) })} />;
 };
 
-// A message about the PIN under the keypad, announced by screen readers.
 export const PinErrorMessage = ({ error, onWaitOver }: PinErrorMessageProps) => {
   const { t } = useTranslation('auth');
 

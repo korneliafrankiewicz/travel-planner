@@ -47,7 +47,6 @@ test.describe('settings', () => {
   });
 
   test('restores the sample trips after the development reset', async ({ signedInPage: page }) => {
-    // Delete the Lisbon trip, then bring it back.
     await page.getByRole('link', { name: 'Trips' }).click();
     await page.getByRole('button', { name: 'Lisbon city break' }).click();
     await page.getByRole('button', { name: 'Delete trip' }).click();
@@ -78,7 +77,6 @@ test.describe('profile', () => {
     await expect(page.getByRole('heading', { name: account.name })).toBeVisible();
     await expect(page.getByText(account.email)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Your travel' })).toBeVisible();
-    // The two sample trips: one upcoming, one past.
     await expect(page.getByLabel('Trips: 2')).toBeVisible();
     await expect(page.getByLabel('Upcoming: 1')).toBeVisible();
     await expect(page.getByLabel('Past: 1')).toBeVisible();

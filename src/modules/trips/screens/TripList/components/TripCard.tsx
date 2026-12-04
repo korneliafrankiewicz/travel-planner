@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next';
 
 import { radius, spacing, typography, useTheme } from '@/shared/theme';
 
-import { useStopCount } from '../store/stopsStore';
-import type { Trip } from '../store/tripsStore';
+import { useStopCount } from '../../../store/stopsStore';
+import type { Trip } from '../../../store/tripsStore';
 import {
   formatDateRange,
   getDaysUntilStart,
   getTripDayCount,
   getTripStatus,
-} from '../utils/tripDates';
+} from '../../../utils/tripDates';
 
 type TripCardProps = {
   trip: Trip;
@@ -26,7 +26,6 @@ export const TripCard = ({ trip, today, onPress }: TripCardProps) => {
   const status = getTripStatus(trip, today);
   const daysUntilStart = getDaysUntilStart(trip, today);
 
-  // Past trips have no badge.
   let badgeLabel: string | null = null;
   if (status === 'upcoming') {
     badgeLabel = t('badge.inDays', { count: daysUntilStart });

@@ -17,17 +17,12 @@ type OptionSheetProps<Value extends string> = {
   visible: boolean;
   title: string;
   options: OptionSheetOption<Value>[];
-  // The chosen option, shown highlighted and with a check mark.
   value: Value;
-  // The name of the area around the sheet, which closes it too.
   closeLabel: string;
-  // Called with the tapped option. The sheet closes by itself afterwards.
   onSelect: (value: Value) => void;
   onClose: () => void;
 };
 
-// A sheet that slides up from the bottom to choose one of a few options. Tapping an option
-// chooses it and closes the sheet; tapping next to the sheet closes it without a choice.
 export const OptionSheet = <Value extends string>({
   visible,
   title,

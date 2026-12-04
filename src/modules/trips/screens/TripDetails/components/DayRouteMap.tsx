@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { radius, spacing, typography, useTheme } from '@/shared/theme';
 
-import { getRegionForCoordinates } from '../utils/mapMarkers';
+import { getRegionForCoordinates } from '@/shared/maps/region';
 import type { DayRouteMapProps } from './DayRouteMap.types';
 
 const MAP_HEIGHT = 300;
@@ -12,8 +12,6 @@ const BADGE_SIZE = 28;
 const LINE_WIDTH = 3;
 const CENTER = { x: 0.5, y: 0.5 } as const;
 
-// The stops of one day as numbered pins, joined by lines in the order of the day, with the
-// distance written on each line. The web build uses DayRouteMap.web.tsx.
 export const DayRouteMap = ({ route, distanceLabels }: DayRouteMapProps) => {
   const { t } = useTranslation('trips');
   const { colors, scheme } = useTheme();

@@ -7,30 +7,24 @@ import { API_URL, LOG_FILE } from './environment';
 
 export { expect };
 
-// On the web the app does not tell the browser which radio button is chosen (there is no
-// aria-checked or aria-selected), so a chosen one is recognised by its look: its background
-// differs from the one next to it. Returns the background colour of an element.
+// The web app marks no radio button as chosen (no aria-checked), so a chosen one is told apart by its background.
 export const backgroundOf = (locator: Locator) =>
   locator.evaluate((element) => getComputedStyle(element).backgroundColor);
 
 export const PASSWORD = 'Secret123';
 export const NAME = 'Anna Nowak';
 
-// "Today" in every test: 20 November 2026, so the sample trips (Lisbon on 13 December, the Tatra
-// Mountains in January) are upcoming and the dates in the tests never go stale.
+// "Today" in every test is 20 November 2026, so the sample trips stay upcoming.
 const TODAY = new Date('2026-11-20T12:00:00+01:00');
 
 export type Account = { name: string; email: string; password: string };
 
-// A made-up address for one test, so the server's request limits are counted per test.
 const randomAddress = () =>
   `10.${randomInt()}.${randomInt()}.${randomInt()}`;
 const randomInt = () => 1 + Math.floor(Math.random() * 253);
 
 type Fixtures = {
-  // A new account, already registered on the server.
   account: Account;
-  // The page, logged in as `account`, on the trip list.
   signedInPage: Page;
 };
 
@@ -73,8 +67,7 @@ export const logIn = async (page: Page, { email, password }: Pick<Account, 'emai
   await expect(page.getByRole('heading', { name: 'Your trips' })).toBeVisible();
 };
 
-// The back end has no email provider yet: it prints the reset link in its log. Waits until the
-// link for `email` is there, and returns the newest one.
+// The back end has no email provider yet and prints the reset link in its log.
 export const readResetLink = async (email: string): Promise<string> => {
   const pattern = new RegExp(`Password reset for ${email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: ([^\\s"]+)`, 'g');
   let link: string | undefined;

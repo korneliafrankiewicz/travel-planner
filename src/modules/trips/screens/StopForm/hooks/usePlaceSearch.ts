@@ -7,22 +7,17 @@ import {
   type PlaceResult,
 } from '@/shared/geocoding/searchPlaces';
 
-// How long the user must stop typing before a search is sent. The public search server is
-// meant for light use, so a search per keystroke is not acceptable.
+// The public search server is meant for light use, so no search per keystroke.
 export const SEARCH_DEBOUNCE_MS = 500;
 
 export type PlaceSearchState =
-  // Nothing typed yet, or too little to search for.
   | { status: 'idle'; results: [] }
-  // Typing or waiting for the answer.
   | { status: 'loading'; results: [] }
   | { status: 'success'; results: PlaceResult[] }
   | { status: 'error'; results: [] };
 
 type Settled = { key: string; state: PlaceSearchState };
 
-// Searches for places while the user types: waits for a pause, and drops the answer of any
-// search that has been replaced by a newer one.
 export const usePlaceSearch = (
   query: string,
   language: string,
@@ -63,6 +58,5 @@ export const usePlaceSearch = (
   if (text.length < MIN_QUERY_LENGTH) {
     return { status: 'idle', results: [] };
   }
-  // The answer on hand belongs to an earlier query, so it is not shown.
   return settled?.key === key ? settled.state : { status: 'loading', results: [] };
 };

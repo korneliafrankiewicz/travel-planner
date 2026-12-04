@@ -9,7 +9,6 @@ type Options = {
   language?: 'en' | 'pl';
 };
 
-// Renders a component the way the app does: inside the theme, with translations loaded.
 export const renderWithProviders = async (
   ui: ReactElement,
   { scheme = 'light', language = 'en' }: Options = {},

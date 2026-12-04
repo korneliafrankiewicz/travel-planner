@@ -2,7 +2,6 @@ import { getGoogleMapsSearchUrl } from './maps';
 
 const PREFIX = 'https://www.google.com/maps/search/?api=1&query=';
 
-// The value of the `query` parameter, read back the way Google Maps would read it.
 const queryOf = (url: string) => decodeURIComponent(url.slice(PREFIX.length));
 
 describe('getGoogleMapsSearchUrl', () => {
@@ -25,7 +24,6 @@ describe('getGoogleMapsSearchUrl', () => {
     const url = getGoogleMapsSearchUrl(text);
     expect(url.startsWith(PREFIX)).toBe(true);
     expect(queryOf(url)).toBe(text.trim());
-    // Only the fixed `api` and `query` parameters: nothing in the text can add another.
     expect(url.split('&')).toHaveLength(2);
     expect(url.split('#')).toHaveLength(1);
   });

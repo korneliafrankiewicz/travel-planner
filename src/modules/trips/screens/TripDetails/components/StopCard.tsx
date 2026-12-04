@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 
 import { radius, spacing, typography, useTheme } from '@/shared/theme';
 
-import type { Stop, StopType } from '../../TripList/schema/stopSchema';
-import { formatTimeSpan } from '../../TripList/utils/stopTime';
+import type { Stop, StopType } from '../../../schema/stopSchema';
+import { formatTimeSpan } from '../../../utils/stopTime';
 
 const ICON_CIRCLE_SIZE = 40;
 const MINUTES_PER_HOUR = 60;
@@ -18,7 +18,6 @@ const stopTypeSymbols: Record<StopType, SymbolViewProps['name']> = {
   other: { ios: 'mappin.circle.fill', android: 'place', web: 'place' },
 };
 
-// "90" -> "1 h 30 min", "120" -> "2 h", "45" -> "45 min"
 const formatDuration = (t: TFunction<'trips'>, totalMinutes: number): string => {
   const hours = Math.floor(totalMinutes / MINUTES_PER_HOUR);
   const minutes = totalMinutes % MINUTES_PER_HOUR;
@@ -33,7 +32,6 @@ const formatDuration = (t: TFunction<'trips'>, totalMinutes: number): string => 
 
 type StopCardProps = {
   stop: Stop;
-  // True when the stop overlaps another stop of the same day.
   overlapping: boolean;
   onPress: () => void;
 };

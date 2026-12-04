@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { radius, spacing, typography, useTheme } from '@/shared/theme';
 
-import { parseLocalDate } from '../../TripList/utils/tripDates';
+import { parseLocalDate } from '@/shared/utils/date';
 import type { DayOption } from '../hooks/useStopForm';
 
 const DISABLED_OPACITY = 0.35;
@@ -15,7 +15,6 @@ type DayChipsProps = {
   language: string;
 };
 
-// Horizontal list of the trip's days to pick from. Days in the past are disabled.
 export const DayChips = ({ days, value, onChange, language }: DayChipsProps) => {
   const { t } = useTranslation('trips');
   const { colors } = useTheme();

@@ -3,12 +3,11 @@ import { screen, userEvent } from '@testing-library/react-native';
 import { resetRouter, router } from '@/test-utils/expoRouterMock';
 import { renderWithProviders } from '@/test-utils/renderWithProviders';
 
-import { useTripsStore } from '../TripList/store/tripsStore';
+import { useTripsStore } from '../../store/tripsStore';
 import NewTrip from './NewTrip';
 
 jest.mock('expo-router', () => jest.requireActual('@/test-utils/expoRouterMock').expoRouterModule);
 
-// Days are buttons named with their full date, e.g. "Sunday, December 13, 2026".
 const day = (month: string, dayOfMonth: number) =>
   screen.getByRole('button', {
     name: new RegExp(`${month} ${dayOfMonth}, 2026$`),
@@ -16,7 +15,6 @@ const day = (month: string, dayOfMonth: number) =>
   });
 
 beforeEach(() => {
-  // "Today" is 20 November 2026.
   jest.useFakeTimers({ now: new Date(2026, 10, 20, 12, 0), advanceTimers: true });
   resetRouter();
   useTripsStore.setState({ trips: [] });
@@ -66,7 +64,6 @@ describe('NewTrip screen', () => {
     await user.press(day('December', 13));
     await user.press(day('December', 15));
 
-    // The chosen range is summarised, with its length.
     expect(screen.getByText('3 days')).toBeVisible();
 
     await user.press(screen.getByRole('button', { name: 'Save trip' }));

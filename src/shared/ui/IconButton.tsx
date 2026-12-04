@@ -10,7 +10,6 @@ type IconButtonProps = {
   label: string;
   symbol: SymbolViewProps['name'];
   onPress: () => void;
-  // Icon color; defaults to the primary text color.
   tintColor?: string;
 };
 
