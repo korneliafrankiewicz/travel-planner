@@ -10,6 +10,7 @@ jest.mock('expo-router', () => jest.requireActual('@/test-utils/expoRouterMock')
 
 const lisbon: Trip = {
   id: 'lisbon',
+  updatedAt: '2026-01-01T00:00:00.000Z',
   title: 'Lisbon city break',
   destination: 'Lisbon, Portugal',
   notes: 'Book the tram tickets',
@@ -48,7 +49,9 @@ describe('EditTrip screen', () => {
     await user.type(title, 'Lisbon in winter');
     await user.press(screen.getByRole('button', { name: 'Save changes' }));
 
-    expect(useTripsStore.getState().trips).toEqual([{ ...lisbon, title: 'Lisbon in winter' }]);
+    expect(useTripsStore.getState().trips).toEqual([
+      { ...lisbon, title: 'Lisbon in winter', updatedAt: expect.any(String) },
+    ]);
     expect(router.back).toHaveBeenCalledTimes(1);
   });
 

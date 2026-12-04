@@ -9,6 +9,7 @@ import {
 
 const trip = (startDate: string, endDate: string): Trip => ({
   id: 't',
+  updatedAt: '2026-01-01T00:00:00.000Z',
   title: 'Trip',
   destination: '',
   notes: '',

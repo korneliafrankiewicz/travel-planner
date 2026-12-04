@@ -7,6 +7,7 @@ const validTrip = {
   notes: '',
   startDate: '2026-12-13',
   endDate: '2026-12-15',
+  updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
 describe('createIsoDateSchema', () => {
@@ -79,6 +80,14 @@ describe('tripSchema', () => {
     if (result.success) {
       expect(result.data).not.toHaveProperty('stopsCount');
     }
+  });
+});
+
+describe('trips saved before they had a change time', () => {
+  it('get the oldest possible one, so that a copy from the server wins over them', () => {
+    const { updatedAt, ...old } = validTrip;
+
+    expect(parseStoredTrips([old])).toEqual([{ ...old, updatedAt: '1970-01-01T00:00:00.000Z' }]);
   });
 });
 

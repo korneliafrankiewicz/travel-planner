@@ -7,6 +7,8 @@ import { createSafeJsonStorage } from '@/shared/store/safeStorage';
 import { usePersistHydrated } from '@/shared/store/usePersistHydrated';
 
 import { parseStoredStops, type Stop, type StopInput } from '../schema/stopSchema';
+import { NEVER_CHANGED } from '../schema/tripSchema';
+import { useSyncQueueStore } from '../sync/syncQueueStore';
 
 type StopsState = {
   stops: Stop[];
@@ -18,7 +20,6 @@ type StopsState = {
   clear: () => void;
 };
 
-// TODO: replace the hard-coded sample stops with real data once the backend exists.
 const sampleStops: Stop[] = [
   {
     id: 'sample-stop-1',
@@ -31,6 +32,7 @@ const sampleStops: Stop[] = [
     notes: 'Alfama district',
     url: '',
     coordinates: { latitude: 38.711, longitude: -9.1303 },
+    updatedAt: NEVER_CHANGED,
   },
   {
     id: 'sample-stop-2',
@@ -43,6 +45,7 @@ const sampleStops: Stop[] = [
     notes: '',
     url: '',
     coordinates: { latitude: 38.7071, longitude: -9.1457 },
+    updatedAt: NEVER_CHANGED,
   },
   {
     id: 'sample-stop-3',
@@ -55,6 +58,7 @@ const sampleStops: Stop[] = [
     notes: '',
     url: '',
     coordinates: { latitude: 38.6916, longitude: -9.216 },
+    updatedAt: NEVER_CHANGED,
   },
   {
     id: 'sample-stop-4',
@@ -67,6 +71,7 @@ const sampleStops: Stop[] = [
     notes: '',
     url: '',
     coordinates: { latitude: 38.6975, longitude: -9.2032 },
+    updatedAt: NEVER_CHANGED,
   },
   {
     id: 'sample-stop-5',
@@ -79,6 +84,7 @@ const sampleStops: Stop[] = [
     notes: '',
     url: '',
     coordinates: { latitude: 38.7876, longitude: -9.3906 },
+    updatedAt: NEVER_CHANGED,
   },
   {
     id: 'sample-stop-6',
@@ -91,6 +97,7 @@ const sampleStops: Stop[] = [
     notes: '',
     url: '',
     coordinates: { latitude: 49.2992, longitude: 19.9496 },
+    updatedAt: NEVER_CHANGED,
   },
   {
     id: 'sample-stop-7',
@@ -103,6 +110,7 @@ const sampleStops: Stop[] = [
     notes: '',
     url: '',
     coordinates: { latitude: 49.1988, longitude: 20.0708 },
+    updatedAt: NEVER_CHANGED,
   },
   {
     id: 'sample-stop-8',
@@ -115,6 +123,7 @@ const sampleStops: Stop[] = [
     notes: '',
     url: '',
     coordinates: { latitude: 49.2005, longitude: 20.0705 },
+    updatedAt: NEVER_CHANGED,
   },
   {
     id: 'sample-stop-9',
@@ -127,25 +136,36 @@ const sampleStops: Stop[] = [
     notes: '',
     url: '',
     coordinates: null,
+    updatedAt: NEVER_CHANGED,
   },
 ];
 
 export const useStopsStore = create<StopsState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       stops: sampleStops,
-      // TODO: send changes to the backend instead of only keeping them on the device.
-      addStop: (tripId, input) =>
+      addStop: (tripId, input) => {
+        const id = Crypto.randomUUID();
+        const updatedAt = new Date().toISOString();
+        set((state) => ({ stops: [...state.stops, { ...input, tripId, id, updatedAt }] }));
+        useSyncQueueStore.getState().recordSave('stop', id, updatedAt);
+      },
+      updateStop: (id, input) => {
+        const updatedAt = new Date().toISOString();
         set((state) => ({
-          stops: [...state.stops, { ...input, tripId, id: Crypto.randomUUID() }],
-        })),
-      updateStop: (id, input) =>
-        set((state) => ({
-          stops: state.stops.map((stop) => (stop.id === id ? { ...stop, ...input } : stop)),
-        })),
-      deleteStop: (id) => set((state) => ({ stops: state.stops.filter((stop) => stop.id !== id) })),
-      deleteTripStops: (tripId) =>
-        set((state) => ({ stops: state.stops.filter((stop) => stop.tripId !== tripId) })),
+          stops: state.stops.map((stop) => (stop.id === id ? { ...stop, ...input, updatedAt } : stop)),
+        }));
+        useSyncQueueStore.getState().recordSave('stop', id, updatedAt);
+      },
+      deleteStop: (id) => {
+        set((state) => ({ stops: state.stops.filter((stop) => stop.id !== id) }));
+        useSyncQueueStore.getState().recordDelete('stop', id, new Date().toISOString());
+      },
+      deleteTripStops: (tripId) => {
+        const removed = get().stops.filter((stop) => stop.tripId === tripId).map((stop) => stop.id);
+        set((state) => ({ stops: state.stops.filter((stop) => stop.tripId !== tripId) }));
+        useSyncQueueStore.getState().forgetStops(removed);
+      },
       resetToSamples: () => set({ stops: sampleStops }),
       clear: () => set({ stops: [] }),
     }),

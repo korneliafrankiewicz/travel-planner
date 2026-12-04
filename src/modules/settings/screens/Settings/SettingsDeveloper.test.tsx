@@ -23,6 +23,7 @@ describe('developer section', () => {
     notes: '',
     startDate: '2027-01-10',
     endDate: '2027-01-12',
+    updatedAt: '2026-01-01T00:00:00.000Z',
   };
 
   beforeEach(() => {

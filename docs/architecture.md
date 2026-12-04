@@ -141,13 +141,27 @@ person before them, and gets their own back when they return.
 - New trips and stops get a **uuid** as their id (`Crypto.randomUUID()`), which is what the server
   expects. The sample trips keep their `sample-...` ids and are never sent to the server.
 
+### Recording changes for sync
+
+Every trip and stop has an `updatedAt` (ISO time in UTC, set on the device on each change). Data
+saved before this existed gets `1970-01-01T00:00:00.000Z`, so a copy from the server wins over it.
+
+The stores also note each change in a **queue** (`src/modules/trips/sync/`), saved per account as
+`sync.<userId>`. It holds one entry per record (`trip` or `stop`, `save` or `delete`, and the
+time): editing a record again replaces its entry, a delete replaces a save, and deleting a trip
+drops the entries of its stops, because the server deletes them together. A save entry holds no
+copy of the data; the sender reads the current record. Only uuid ids are queued, so the sample
+trips never reach the server. Logging out keeps the queue, and deleting the account erases it.
+
+The queue is only recorded for now. Sending it and merging what the server has is the next step.
+
 ### The trips API client
 
 `src/shared/trips/` has the client of the server's trips API ([API](api.md#trips-and-stops)):
 `TripsApi` (`types.ts`), its HTTP implementation with every answer checked (`httpTripsApi.ts`) and
-`selectTripsApi`, which gives `null` when no server is set. **Nothing uses it yet**: the stores
-still work on the device only. The sync that will use it (a queue of changes made offline, merging
-what the server sends, the one-time upload of existing trips) comes next. A contract test
+`selectTripsApi`, which gives `null` when no server is set. **Nothing uses it yet.** The sync that
+will use it (sending the queue, merging what the server sends, the one-time upload of existing
+trips) comes next. A contract test
 (`server/contract/trips-contract.test.ts`) runs this client against the real server code.
 
 ### Sample data

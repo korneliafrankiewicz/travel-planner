@@ -7,6 +7,7 @@ import { StopCard } from './StopCard';
 
 const makeStop = (override: Partial<Stop> = {}): Stop => ({
   id: 'stop-1',
+  updatedAt: '2026-01-01T00:00:00.000Z',
   tripId: 'trip-1',
   date: '2026-12-13',
   type: 'meal',

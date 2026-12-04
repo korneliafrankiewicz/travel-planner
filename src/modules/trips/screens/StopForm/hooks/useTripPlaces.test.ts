@@ -6,6 +6,7 @@ import { useTripPlaces } from './useTripPlaces';
 
 const stop = (id: string, tripId: string, coordinates: Stop['coordinates']): Stop => ({
   id,
+  updatedAt: '2026-01-01T00:00:00.000Z',
   tripId,
   date: '2026-12-13',
   type: 'attraction',

@@ -9,6 +9,7 @@ import { useTripsStore } from './tripsStore';
 
 const ownStop: Stop = {
   id: 'my-stop',
+  updatedAt: '2026-01-01T00:00:00.000Z',
   tripId: 'my-trip',
   date: '2027-01-10',
   type: 'meal',
@@ -28,7 +29,7 @@ const savedUnderKey = async (key: string) => {
 beforeEach(() => {
   useTripsStore.setState({
     trips: [
-      { id: 'my-trip', title: 'My trip', destination: '', notes: '', startDate: '2027-01-10', endDate: '2027-01-12' },
+      { id: 'my-trip', title: 'My trip', destination: '', notes: '', startDate: '2027-01-10', endDate: '2027-01-12', updatedAt: '2026-01-01T00:00:00.000Z' },
     ],
   });
   useStopsStore.setState({ stops: [ownStop] });

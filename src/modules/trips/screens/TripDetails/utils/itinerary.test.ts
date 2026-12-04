@@ -9,6 +9,7 @@ const stop = (
   extra: Partial<Stop> = {},
 ): Stop => ({
   id,
+  updatedAt: '2026-01-01T00:00:00.000Z',
   tripId: 't',
   date,
   type: 'attraction',
