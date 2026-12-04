@@ -3,6 +3,7 @@ export const settings = {
   sections: {
     appearance: 'Appearance',
     security: 'Security',
+    sync: 'Sync',
     account: 'Account',
     developer: 'Developer',
   },
@@ -108,6 +109,20 @@ export const settings = {
           unknown: 'Something went wrong. Please try again.',
         },
       },
+    },
+  },
+  sync: {
+    title: 'Sync trips',
+    status: {
+      notSynced: 'Not synced yet',
+      syncing: 'Syncing…',
+      synced: 'Synced at {{time}}',
+      offline: 'Offline',
+      retrying: 'Will try again soon',
+      waiting_one: '{{count}} change waiting',
+      waiting_other: '{{count}} changes waiting',
+      failed_one: '{{count}} change could not be saved',
+      failed_other: '{{count}} changes could not be saved',
     },
   },
   developer: {

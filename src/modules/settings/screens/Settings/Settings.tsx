@@ -15,6 +15,7 @@ import { ProfileCard } from './components/ProfileCard';
 import { SegmentedSetting } from './components/SegmentedSetting';
 import { SettingsRow } from './components/SettingsRow';
 import { SecuritySection } from './components/SecuritySection';
+import { SyncSection } from './components/SyncSection';
 import { SettingsSection } from './components/SettingsSection';
 import { useDeleteAccount } from './hooks/useDeleteAccount';
 import { useSettingsStore } from './store/settingsStore';
@@ -77,6 +78,8 @@ const Settings = () => {
         </SettingsSection>
 
         <SecuritySection />
+
+        <SyncSection />
 
         <SettingsSection title={t('sections.account')}>
           <SettingsRow title={t('account.logOut.title')} onPress={() => setConfirmingLogOut(true)} />
