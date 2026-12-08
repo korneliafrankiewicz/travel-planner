@@ -16,6 +16,9 @@ const isEnrolled = jest.mocked(LocalAuthentication.isEnrolledAsync);
 const PIN = '123456';
 const WRONG = '111111';
 
+// Several tests type five wrong PINs in real time (about 4 s), which passes the 5 s default when the machine is busy.
+jest.setTimeout(20000);
+
 const signOut = jest.fn(async () => {});
 
 type User = ReturnType<typeof userEvent.setup>;

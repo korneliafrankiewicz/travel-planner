@@ -10,6 +10,10 @@ module.exports = defineConfig([
   },
   {
     // Reports and files that a test run generates.
-    ignores: ['coverage/**', 'report/**', 'playwright-report/**', 'test-results/**', 'e2e/.tmp/**'],
+    ignores: ['coverage/**', 'report/**', 'playwright-report/**', 'test-results/**', 'e2e/.tmp/**', '.expo/**'],
+  },
+  {
+    files: ['jest.setup.js'],
+    languageOptions: { globals: { jest: 'readonly' } },
   },
 ]);
