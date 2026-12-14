@@ -3,6 +3,7 @@ import { loadConfig, type Config } from '../config.js';
 import { createPgliteDatabase, type Database } from '../db/database.js';
 import { migrate } from '../db/migrate.js';
 import type { Mailer, Recipient } from '../mail/mailer.js';
+import type { RoutingProvider } from '../routing/provider.js';
 
 export type SentReset = { to: Recipient; resetUrl: string; token: string };
 
@@ -43,11 +44,12 @@ export const testConfig = (overrides: Overrides = {}): Config =>
 type TestAppOptions = {
   captureLogs?: boolean;
   mailer?: Mailer;
+  routing?: RoutingProvider;
 };
 
 export const createTestApp = async (
   overrides: Overrides = {},
-  { captureLogs = false, mailer: customMailer }: TestAppOptions = {},
+  { captureLogs = false, mailer: customMailer, routing }: TestAppOptions = {},
 ): Promise<TestApp> => {
   const config = testConfig(captureLogs ? { LOG_LEVEL: 'info', ...overrides } : overrides);
   const db = await getTestDatabase();
@@ -67,6 +69,7 @@ export const createTestApp = async (
     config,
     db,
     mailer: customMailer ?? recordingMailer,
+    routing,
     now: () => new Date(clock.now),
     logger: captureLogs,
     logStream: { write: (line) => void logs.push(line) },

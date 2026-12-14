@@ -34,6 +34,12 @@ const envSchema = z
     SCRYPT_N: z.coerce.number().int().default(MIN_PRODUCTION_SCRYPT_N),
     PASSWORD_RESET_URL: z.string().min(1).default('travel-planner://reset-password'),
     MAIL_TRANSPORT: z.enum(['console']).default('console'),
+    ORS_API_KEY: z
+      .string()
+      .optional()
+      .transform((value) => (value === undefined || value.trim() === '' ? undefined : value.trim())),
+    ORS_BASE_URL: z.url().default('https://api.heigit.org/openrouteservice'),
+    ORS_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(8000),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   })
   .superRefine((env, context) => {

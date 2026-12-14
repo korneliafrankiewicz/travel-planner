@@ -9,6 +9,8 @@ export type ErrorCode =
   | 'rateLimited'
   | 'notFound'
   | 'payloadTooLarge'
+  | 'routeNotFound'
+  | 'routingUnavailable'
   | 'internal';
 
 export type FieldProblem = { field: string; message: string };

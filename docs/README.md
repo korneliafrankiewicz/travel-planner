@@ -41,6 +41,8 @@ together.
   [Architecture](architecture.md#trips-belong-to-an-account)) and **synced** with the server: changes
   are queued, sent when there is a connection, and what other devices changed is merged in (see
   [Architecture](architecture.md#sending-and-receiving)). **Settings > Sync** shows the state.
-- Not done yet: the one-time upload of trips that were made before sync existed, walking or
-  driving routes (distances are straight lines), and the Google Maps API key that Android
+- **Walking and driving routes** with travel times are built for a day's route (they need the real
+  back end with an OpenRouteService key; otherwise the route is straight lines). See
+  [Maps and place search](maps-and-search.md#day-route-and-distances).
+- Not done yet: the one-time upload of trips that were made before sync existed, the Google Maps API key that Android
   release builds need.

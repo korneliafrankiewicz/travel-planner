@@ -31,7 +31,7 @@ export const DayRouteMap = ({ route, distanceLabels }: DayRouteMapProps) => {
       userInterfaceStyle={scheme}
       toolbarEnabled={false}>
       <Polyline
-        coordinates={route.points.map((point) => point.coordinates)}
+        coordinates={route.path ?? route.points.map((point) => point.coordinates)}
         strokeColor={colors.accent}
         strokeWidth={LINE_WIDTH}
       />

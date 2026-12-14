@@ -40,6 +40,8 @@ developers; the app writes its own texts for a code.
 | `limitReached` | 409 | The person already has the most trips (200), or the trip the most stops (500), allowed |
 | `notFound` | 404 | No such route |
 | `payloadTooLarge` | 413 | The body is over 10 kB |
+| `routeNotFound` | 422 | The routing service found no route between the places |
+| `routingUnavailable` | 503 | Routes are not set up (no key), or the routing service failed, was too slow, or answered something unexpected |
 | `rateLimited` | 429 | Too many requests; the `Retry-After` header says how many seconds to wait |
 | `internal` | 500 | A failure of the server; nothing more is said about it |
 
@@ -247,6 +249,34 @@ What changed, for a device that wants to catch up. Limit: 30 a minute per addres
 Keep `syncedAt` and use it as the next `since`, but **go back a few seconds** (for example 10):
 a change that was still being saved when the answer was made could be missed otherwise, and
 getting a change twice does no harm. The answer is not paged; the limits above keep it small.
+
+### `POST /v1/routes`
+
+Walking or driving distances and travel times for the stops of one day, from OpenRouteService.
+Needs a session. Limit: 20 a minute per address. The server holds the provider key; the app never
+sees it.
+
+```json
+{ "mode": "walking", "points": [{ "latitude": 38.7071, "longitude": -9.1457 }, { "latitude": 38.6979, "longitude": -9.2062 }] }
+```
+
+`mode` is `walking` or `driving`. `points` are the places in the order of the day: 2 to 25, each
+with a latitude (-90 to 90) and a longitude (-180 to 180). Anything else is a `validation` error.
+
+```json
+{
+  "route": {
+    "legs": [{ "distanceMeters": 5230, "durationSeconds": 613 }],
+    "totalMeters": 5230,
+    "totalSeconds": 613,
+    "path": [{ "latitude": 38.70711, "longitude": -9.14571 }]
+  }
+}
+```
+
+`legs` has one entry for each pair of neighbouring points. `path` is the line to draw, rounded
+to 5 decimals. Failures are `routeNotFound` (422) and `routingUnavailable` (503); a caller should
+fall back to straight lines on either. Nothing is stored, and the places are sent to the provider.
 
 ### `GET /health`
 
