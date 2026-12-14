@@ -10,6 +10,8 @@ import type { Config } from './config.js';
 import type { Database } from './db/database.js';
 import { HttpError, toErrorBody, type ErrorCode } from './errors.js';
 import { createConsoleMailer, type Mailer } from './mail/mailer.js';
+import { createOrsProvider, type RoutingProvider } from './routing/provider.js';
+import { registerRoutingRoutes } from './routing/routes.js';
 import { registerTripsRoutes } from './trips/routes.js';
 import { createTripsService } from './trips/service.js';
 
@@ -20,6 +22,7 @@ export type AppOptions = {
   config: Config;
   db: Database;
   mailer?: Mailer;
+  routing?: RoutingProvider;
   now?: () => Date;
   logger?: boolean;
   logStream?: { write: (line: string) => void };
@@ -46,6 +49,7 @@ export const buildApp = async ({
   config,
   db,
   mailer,
+  routing,
   now = () => new Date(),
   logger = true,
   logStream,
@@ -113,7 +117,19 @@ export const buildApp = async ({
     now,
   });
   registerAuthRoutes(app, auth);
-  registerTripsRoutes(app, createTripsService({ db, now }), createSessionGuard(auth));
+  const requireSession = createSessionGuard(auth);
+  registerTripsRoutes(app, createTripsService({ db, now }), requireSession);
+  registerRoutingRoutes(
+    app,
+    routing ??
+      createOrsProvider({
+        apiKey: config.ORS_API_KEY,
+        baseUrl: config.ORS_BASE_URL.replace(/\/+$/, ''),
+        timeoutMs: config.ORS_TIMEOUT_MS,
+        log: app.log,
+      }),
+    requireSession,
+  );
 
   app.get('/health', { config: { rateLimit: false } }, async (_request, reply) => {
     try {

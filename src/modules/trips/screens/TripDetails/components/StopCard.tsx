@@ -1,4 +1,3 @@
-import type { TFunction } from 'i18next';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -7,27 +6,15 @@ import { radius, spacing, typography, useTheme } from '@/shared/theme';
 
 import type { Stop, StopType } from '../../../schema/stopSchema';
 import { formatTimeSpan } from '../../../utils/stopTime';
+import { formatDuration } from '../utils/formatDuration';
 
 const ICON_CIRCLE_SIZE = 40;
-const MINUTES_PER_HOUR = 60;
 
 const stopTypeSymbols: Record<StopType, SymbolViewProps['name']> = {
   lodging: { ios: 'bed.double.fill', android: 'hotel', web: 'hotel' },
   meal: { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' },
   attraction: { ios: 'star.fill', android: 'star', web: 'star' },
   other: { ios: 'mappin.circle.fill', android: 'place', web: 'place' },
-};
-
-const formatDuration = (t: TFunction<'trips'>, totalMinutes: number): string => {
-  const hours = Math.floor(totalMinutes / MINUTES_PER_HOUR);
-  const minutes = totalMinutes % MINUTES_PER_HOUR;
-  if (hours > 0 && minutes > 0) {
-    return t('stop.duration.hoursMinutes', { hours, minutes });
-  }
-  if (hours > 0) {
-    return t('stop.duration.hours', { value: hours });
-  }
-  return t('stop.duration.minutes', { value: minutes });
 };
 
 type StopCardProps = {

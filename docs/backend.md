@@ -153,6 +153,9 @@ URL contains a password). See `server/env.example` for the full list.
 | `SCRYPT_N` | `131072` | Cost of hashing a password. Not below 131072 in production |
 | `PASSWORD_RESET_URL` | `travel-planner://reset-password` | The link in the email; `?token=` is added |
 | `MAIL_TRANSPORT` | `console` | Only `console` exists. **Refused in production** |
+| `ORS_API_KEY` | none | OpenRouteService key for walking and driving routes. Without it `POST /v1/routes` answers 503 |
+| `ORS_BASE_URL` | `https://api.heigit.org/openrouteservice` | The old `api.openrouteservice.org` was shut down (it answers 410). Change it to use your own ORS server |
+| `ORS_TIMEOUT_MS` | `8000` | How long to wait for the routing service (500 to 30000) |
 
 **In production the server refuses to start** unless there is a `DATABASE_URL`, the hashing cost is
 high enough, `CORS_ORIGINS` is not `*`, and the mail transport is not `console`. Because no real
@@ -175,6 +178,7 @@ server/src/
     schemas.ts      What each endpoint accepts (Zod)
     password.ts     Hashing and checking passwords (scrypt)
     tokens.ts       Making session and reset tokens, and hashing them
+  routing/          `POST /v1/routes`: the OpenRouteService client (`provider.ts`), schemas, route
   mail/mailer.ts    Sending emails (only the development one exists)
   test-utils/       A server for tests: in-memory database, mailer that records, movable clock
 ```
@@ -213,6 +217,9 @@ see the real client address.
 The server is a **start**. These things are missing or must be decided, and it should be reviewed
 by your security team before real users depend on it.
 
+- **A routing key and quota.** The free OpenRouteService plan has a small daily quota that all
+  users share. Check the current limits and terms of use for your expected traffic (Legal for the
+  terms), and consider a paid plan or your own ORS server (`ORS_BASE_URL`).
 - **A real mail transport** for the reset email (`MAIL_TRANSPORT`). Until then it cannot start in
   production.
 - **HTTPS.** The server speaks plain HTTP and sends the HSTS header; TLS must be provided by the

@@ -52,6 +52,7 @@ export type RouteLeg = {
   from: RoutePoint;
   to: RoutePoint;
   distanceMeters: number;
+  durationSeconds?: number;
   midpoint: Coordinates;
 };
 
@@ -59,6 +60,8 @@ export type DayRoute = {
   points: RoutePoint[];
   legs: RouteLeg[];
   totalMeters: number;
+  totalSeconds?: number;
+  path?: Coordinates[];
 };
 
 // The stops must already be in the order of the day.

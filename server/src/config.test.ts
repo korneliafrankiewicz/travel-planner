@@ -33,8 +33,16 @@ describe('loadConfig', () => {
       SCRYPT_N: 131072,
       PASSWORD_RESET_URL: 'travel-planner://reset-password',
       MAIL_TRANSPORT: 'console',
+      ORS_API_KEY: undefined,
+      ORS_BASE_URL: 'https://api.heigit.org/openrouteservice',
+      ORS_TIMEOUT_MS: 8000,
       LOG_LEVEL: 'info',
     });
+  });
+
+  it('treats an empty routing key as no key', () => {
+    expect(loadConfig({ ORS_API_KEY: '  ' }).ORS_API_KEY).toBeUndefined();
+    expect(loadConfig({ ORS_API_KEY: ' abc ' }).ORS_API_KEY).toBe('abc');
   });
 
   it('listens on the local machine only unless told otherwise', () => {

@@ -8,9 +8,10 @@ How the map features work, what is native-only, and what is still needed before 
    Tapping the label of a pin opens that stop. Below it is a link that opens the destination
    in Google Maps.
 2. **Trip details, "Itinerary".** Under each day with at least two stops that have a place:
-   a **Show route on map** row. Open, it shows a map with numbered pins, a line through them
-   in the order of the day, and the distance written on each line. Under the map is the list
-   of the legs and a note that the distances are straight lines.
+   a **Show route on map** row. Open, it shows a **Walking / Driving** switch (only with the
+   real back end), a map with numbered pins, a line through them in the order of the day, and the
+   distance and travel time written on each line. Under the map is the list of the legs and a note.
+   Without the back end, or when a route cannot be found, the line is straight and the note says so.
 3. **Stop screen (new and edit), "Location".** A search field, a small map preview of the
    place, **Choose on map**, the latitude and longitude fields, and **Clear location**.
 4. **The map picker** (from **Choose on map**). A full-screen map with a search field on top.
@@ -34,7 +35,8 @@ section still lists the distances).
 | Part | Files |
 | --- | --- |
 | Pins on the trip | `TripDetails/components/MapSection.tsx`, `StopsMap.tsx`, `utils/mapMarkers.ts`, `src/shared/maps/region.ts` |
-| Day route | `TripDetails/components/DayRoute.tsx`, `DayRouteMap.tsx`, `utils/route.ts`, `utils/formatDistance.ts` |
+| Day route | `TripDetails/components/DayRoute.tsx`, `DayRouteLegs.tsx`, `DayRouteMap.tsx`, `hooks/useDayRouting.ts`, `utils/route.ts`, `utils/remoteRoute.ts`, `utils/formatDistance.ts`, `utils/formatDuration.ts` |
+| Route service client | `src/shared/routing/httpRoutingApi.ts` (the only file that knows the endpoint), `routingApi.ts`, `types.ts` |
 | Stop preview and picker | `StopForm/components/StopLocationPreview.tsx`, `LocationPicker.tsx`, `utils/pickedLocation.ts` |
 | Search UI | `StopForm/components/PlaceSearch.tsx`, `StopForm/hooks/usePlaceSearch.ts` |
 | Search service | `src/shared/geocoding/searchPlaces.ts` |
@@ -48,12 +50,25 @@ The route joins the day's stops **that have a place**, in the order of the day (
 time). A stop without a place is skipped and not numbered. A day with fewer than two places
 has no route.
 
-The distances are **straight lines** over the earth's surface (the haversine formula), **not**
-the length of a walking or driving route. The screen says so. They are rounded: to 10 m below
-1 km, and to 0.1 km above. The label of a leg sits at the midpoint of its great circle.
+**Real routes.** When the app uses the real back end (`EXPO_PUBLIC_API_URL`), opening a day's
+route asks `POST /v1/routes` (see [API](api.md#post-v1routes)) for the chosen mode, walking by
+default. The server asks OpenRouteService, so the key stays on the server. The answer gives the
+length and time of each leg and the line to draw. Things to know:
 
-Real route distances and travel times would need a routing service. That is not built; see
-[Known limits](#known-limits).
+- It is asked **only when the section is opened**, and again when the mode or the stops change.
+- Answers are **kept in memory** per mode and list of places (up to 50) and cleared when the
+  account changes, so closing and opening a day does not ask again.
+- A day with **more than 25 places** is not sent and keeps straight lines.
+- While waiting, and when there is **no route, no connection, no key or no server**, the
+  screen shows **straight lines** and a note says why. Nothing else breaks.
+- The credit "Routes by openrouteservice.org · © OpenStreetMap contributors" is shown with real
+  routes. The data's license requires it; keep it if you change the UI.
+- The **places of the day are sent to the server** and on to OpenRouteService.
+
+**Straight lines.** The fallback uses the haversine formula over the earth's surface, not the
+length of a route. Distances are rounded: to 10 m below 1 km, and to 0.1 km above. The label of a
+leg sits at the midpoint of its great circle. With a real route, the label sits on the point of the
+line nearest to that midpoint.
 
 ## Place search
 
@@ -134,7 +149,8 @@ provider.
 
 ## Known limits
 
-- Distances are straight lines. There is no route length or travel time.
+- Real routes need the back end with `ORS_API_KEY` (see [Back end](backend.md)); the free
+  OpenRouteService quota is small and shared by all users. One mode applies to a whole day.
 - There are no maps on the web.
 - The public search server is rate limited and may be slow or unavailable.
 - The numbered pins and distance labels are custom views on the map. Custom pins can flicker
